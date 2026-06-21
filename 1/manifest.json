@@ -1,10 +1,10 @@
 {
-  "name": "Verdulería App - Pedidos",
-  "short_name": "Verdulería",
+  "name": "Verdulería App - Gestión de Pedidos",
+  "short_name": "Verdulería App",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2e7d32",
+  "background_color": "#f8fafc",
+  "theme_color": "#1b4332",
   "orientation": "portrait",
   "icons": [
     {
