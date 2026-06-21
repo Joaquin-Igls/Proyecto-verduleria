@@ -1,0 +1,11 @@
+CREATE DATABASE IF NOT EXISTS verduleria_db;
+USE verduleria_db;
+
+CREATE TABLE pedidos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    cliente VARCHAR(100) NOT NULL,
+    telefono VARCHAR(20) NOT NULL,
+    detalle TEXT NOT NULL,
+    pagado BOOLEAN DEFAULT FALSE,
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

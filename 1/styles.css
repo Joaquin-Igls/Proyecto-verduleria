@@ -1,0 +1,231 @@
+:root {
+  --bg-main: #f8fafc;
+  --sidebar-color: #1b4332;
+  --primary-color: #2d6a4f;
+  --primary-hover: #40916c;
+  --text-dark: #1e293b;
+  --border-color: #e2e8f0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-dark);
+}
+
+.dashboard {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar Estilo Minimalista */
+.sidebar-moderno {
+  width: 280px;
+  background-color: var(--sidebar-color);
+  color: white;
+  padding: 30px 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 40px;
+  padding-left: 10px;
+}
+
+.brand h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.menu-item {
+  width: 100%;
+  background: none;
+  border: none;
+  color: #b7e4c7;
+  text-align: left;
+  padding: 14px 16px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  font-weight: 500;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.2s;
+  margin-bottom: 8px;
+}
+
+.menu-item.active, .menu-item:hover {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+/* Área de contenido principal */
+.main-panel {
+  flex: 1;
+  padding: 40px;
+}
+
+.card-box {
+  background: white;
+  border-radius: 12px;
+  padding: 30px;
+  margin-bottom: 30px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02), 0 4px 12px rgba(0,0,0,0.03);
+}
+
+.box-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: #0f172a;
+}
+
+/* Formulario en Grid Moderno */
+.grid-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.grid-form input {
+  padding: 12px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background-color: #f8fafc;
+  transition: border 0.2s;
+}
+
+.grid-form input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  background-color: white;
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: background 0.2s;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+
+/* LISTA DE TARJETAS (CARDS) */
+.lista-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.tarjeta-pedido {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+  position: relative;
+  border-top: 4px solid #ef4444; /* Rojo por defecto (Pendiente) */
+}
+
+.tarjeta-pedido.listo {
+  border-top-color: #10b981; /* Verde (Pagado) */
+}
+
+.tarjeta-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.tarjeta-cliente {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #0f172a;
+}
+
+.tarjeta-telefono {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-bottom: 10px;
+}
+
+.tarjeta-pedido-texto {
+  font-size: 0.95rem;
+  color: #334155;
+  background: #f1f5f9;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  flex-grow: 1;
+}
+
+.tarjeta-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--border-color);
+  padding-top: 12px;
+}
+
+.tarjeta-total {
+  font-weight: 700;
+  color: var(--primary-color);
+  font-size: 1.1rem;
+}
+
+/* Botones dentro de la Tarjeta */
+.status-badge {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+
+.status-badge.btn-pendiente {
+  background-color: #fee2e2;
+  color: #ef4444;
+}
+
+.status-badge.btn-pagado {
+  background-color: #d1fae5;
+  color: #10b981;
+}
+
+.btn-eliminar-card {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.btn-eliminar-card:hover {
+  color: #ef4444;
+}

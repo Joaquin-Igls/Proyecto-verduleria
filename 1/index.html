@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verdulería Premium - Panel</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e4620">
+</head>
+<body>
+
+  <div class="dashboard">
+    <aside class="sidebar-moderno">
+      <div class="brand">
+        <span class="icon">🥬</span>
+        <h2>Verdulería App</h2>
+      </div>
+      <nav class="menu">
+        <button class="menu-item active">
+          <span class="menu-icon">📥</span> Capturar Pedido
+        </button>
+        <button class="menu-item">          
+        </button>
+      </nav>
+    </aside>
+
+    <main class="main-panel">
+      
+      <section class="card-box">
+        <h3 class="box-title">Nuevo Pedido Registrado</h3>
+        <form id="form-pedido" class="grid-form">
+          <input type="text" id="cliente" placeholder="Nombre completo del cliente" required>
+          <input type="tel" id="telefono" placeholder="Número de Celular / WhatsApp" required>
+          <input type="text" id="articulos" placeholder="Artículos (Ej. 3kg Cebolla, 2 manojos de cilantro)" required>
+          <input type="number" id="total" placeholder="Total a cobrar ($)" required>
+          <button type="submit" class="btn-primary">Registrar en Lista</button>
+        </form>
+      </section>
+
+      <section class="card-box">
+        <h3 class="box-title">Lista de Entregas Activas</h3>
+        <div id="contenedor-pedidos" class="lista-tarjetas">
+          </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
