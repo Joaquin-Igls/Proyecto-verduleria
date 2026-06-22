@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏪 Sistema de Control de Créditos - Abarrotes</title>
+    <style>
+        :root {
+            --primary: #c62828;
+            --primary-hover: #b71c1c;
+            --bg-body: #f8fafc;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+            --success: #15803d;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+        body { 
+            background: var(--bg-body); 
+            color: var(--text-dark); 
+            display: flex; 
+            min-height: 100vh; 
+        }
+
+        /* BARRA LATERAL PROFESIONAL */
+        .sidebar { 
+            width: 260px; 
+            background: #1e293b; 
+            color: white; 
+            padding: 25px 20px; 
+            display: flex; 
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar h2 { 
+            font-size: 1.1rem; 
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid rgba(255,255,255,0.1); 
+            padding-bottom: 20px; 
+            margin-bottom: 25px; 
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn { 
+            background: none; 
+            border: none; 
+            color: #94a3b8; 
+            padding: 14px 18px; 
+            text-align: left; 
+            font-size: 0.95rem; 
+            cursor: pointer; 
+            border-radius: 8px; 
+            margin-bottom: 8px; 
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease; 
+        }
+
+        .nav-btn:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-btn.active { 
+            background: var(--primary); 
+            color: white; 
+            box-shadow: 0 4px 12px rgba(198, 40, 40, 0.3);
+        }
+
+        /* PANEL CENTRAL CENTRADO Y AJUSTADO */
+        .main { 
+            flex: 1; 
+            padding: 40px; 
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-y: auto; 
+        }
+
+        .section { 
+            display: none; 
+            background: white; 
+            padding: 40px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05); 
+            width: 100%;
+            max-width: 850px; /* Contenedor centrado y estético */
+            border: 1px solid #e2e8f0;
+        }
+
+        .section.active { 
+            display: block; 
+            animation: fadeIn 0.35s ease-out; 
+        }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(12px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        h3 { 
+            color: #0f172a; 
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-top: 0; 
+            padding-bottom: 12px; 
+            margin-bottom: 25px; 
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .sub-title {
+            margin-top: 35px;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        /* FORMULARIOS ESTILIZADOS */
+        .form-group { 
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px; 
+            margin-bottom: 25px; 
+        }
+
+        .form-group.full-width {
+            grid-template-columns: 1fr;
+        }
+
+        input, select { 
+            padding: 14px; 
+            border: 1px solid var(--border); 
+            border-radius: 8px; 
+            font-size: 0.95rem; 
+            outline: none; 
+            background: #f8fafc;
+            transition: all 0.25s ease;
+            width: 100%;
+        }
+
+        input:focus, select:focus { 
+            border-color: var(--primary); 
+            background: white;
+            box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.1);
+        }
+
+        /* BOTONES */
+        button { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+            font-weight: 600; 
+            padding: 14px 28px; 
+            border-radius: 8px; 
+            font-size: 0.95rem;
+            transition: all 0.25s ease; 
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button:hover { 
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* TABLAS PROFESIONALES */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            margin-top: 10px;
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        th, td { 
+            padding: 16px; 
+        }
+
+        th { 
+            background: #f1f5f9; 
+            color: #475569; 
+            text-transform: uppercase; 
+            font-size: 0.8rem; 
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        tr {
+            border-bottom: 1px solid #f1f5f9;
+            transition: background 0.2s ease;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        /* BADGES */
+        .badge { 
+            padding: 6px 12px; 
+            border-radius: 20px; 
+            font-size: 0.85rem; 
+            font-weight: 700;
+            display: inline-block;
+        }
+        
+        .badge.danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 30px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MENÚ LATERAL -->
+    <div class="sidebar">
+        <h2>🏪 Control Créditos</h2>
+        <button class="nav-btn active" onclick="showTab('fiadas', this)">🛒 Registrar Fiada</button>
+        <button class="nav-btn" onclick="showTab('abonos', this)">💵 Registrar Abono</button>
+    </div>
+
+    <!-- PANEL PRINCIPAL CENTRADO -->
+    <div class="main">
+        
+        <!-- SECCIÓN 1: FIADAS / CUENTAS DE CLIENTES -->
+        <div id="fiadas" class="section active">
+            <h3>Nueva Compra a Crédito</h3>
+            <div class="form-group">
+                <input type="text" id="cliente-nombre" placeholder="Nombre completo del cliente">
+                <input type="number" id="monto-deuda" placeholder="Monto de la venta ($)">
+                <input type="text" id="articulos-desc" placeholder="Detalle (Ej. Huevo, tortillas, leche)">
+            </div>
+            <div style="text-align: right;">
+                <button onclick="registrarFiada()">Guardar en Libreta Digital</button>
+            </div>
+
+            <h3 class="sub-title">Saldos Pendientes Actuales</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Estado de Saldo</th>
+                            <th>Últimos Artículos</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-saldos">
+                        <!-- Carga dinámica -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: ABONOS -->
+        <div id="abonos" class="section">
+            <h3>Recepción y Registro de Pagos</h3>
+            <div class="form-group">
+                <select id="select-cliente-abono">
+                    <option value="">-- Selecciona un Cliente con Deuda --</option>
+                </select>
+                <input type="number" id="monto-abono" placeholder="Monto del Abono ($)">
+            </div>
+            <div style="text-align: right;">
+                <button onclick="aplicarAbono()">Aplicar Abono a Cuenta</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Memoria del sistema (Local Storage)
+        let creditos = JSON.parse(localStorage.getItem('tienda_creditos')) || [];
+
+        // Inicializar vistas al cargar la página
+        actualizarTablasYListas();
+
+        // Cambiar entre pestañas
+        function showTab(id, btn) {
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(btn) btn.classList.add('active');
+        }
+
+        // Registrar una nueva fiada (o sumar a cliente existente)
+        function registrarFiada() {
+            const nombre = document.getElementById('cliente-nombre').value.trim();
+            const monto = parseFloat(document.getElementById('monto-deuda').value);
+            const desc = document.getElementById('articulos-desc').value.trim() || "Varios abarrotes";
+
+            if (!nombre || isNaN(monto) || monto <= 0) {
+                alert("Por favor, ingresa un nombre válido y un monto mayor a 0.");
+                return;
+            }
+
+            // Buscar si el cliente ya existe para acumular el adeudo
+            let cliente = creditos.find(c => c.nombre.toLowerCase() === nombre.toLowerCase());
+
+            if (cliente) {
+                cliente.saldo += monto;
+                cliente.articulos = desc;
+            } else {
+                // Crear nuevo registro si no existe
+                creditos.push({
+                    id: Date.now(),
+                    nombre: nombre,
+                    saldo: monto,
+                    articulos: desc
+                });
+            }
+
+            guardarEnMemoria();
+            
+            // Limpiar campos del formulario
+            document.getElementById('cliente-nombre').value = '';
+            document.getElementById('monto-deuda').value = '';
+            document.getElementById('articulos-desc').value = '';
+            
+            alert(`Compra registrada con éxito a la cuenta de ${nombre}.`);
+        }
+
+        // Registrar e incorporar abonos restando la deuda
+        function aplicarAbono() {
+            const clienteId = document.getElementById('select-cliente-abono').value;
+            const montoAbono = parseFloat(document.getElementById('monto-abono').value);
+
+            if (!clienteId || isNaN(montoAbono) || montoAbono <= 0) {
+                alert("Selecciona un cliente válido e ingresa un monto de abono correcto.");
+                return;
+            }
+
+            let cliente = creditos.find(c => c.id == clienteId);
+
+            if (cliente) {
+                if (montoAbono > cliente.saldo) {
+                    alert(`El abono ($${montoAbono}) no puede ser mayor que la deuda actual ($${cliente.saldo}).`);
+                    return;
+                }
+
+                cliente.saldo -= montoAbono;
+                cliente.articulos = `Abonó $${montoAbono}`;
+
+                // Si la cuenta llega a cero, mantenemos al cliente con saldo limpio
+                guardarEnMemoria();
+                
+                document.getElementById('monto-abono').value = '';
+                document.getElementById('select-cliente-abono').value = '';
+                
+                alert(`¡Abono de $${montoAbono} aplicado con éxito a ${cliente.nombre}!`);
+            }
+        }
+
+        // Persistencia y renderizado
+        function guardarEnMemoria() {
+            localStorage.setItem('tienda_creditos', JSON.stringify(creditos));
+            actualizarTablasYListas();
+        }
+
+        function actualizarTablasYListas() {
+            const tbody = document.getElementById('tabla-saldos');
+            const selectAbono = document.getElementById('select-cliente-abono');
+            
+            // Limpiar componentes viejos
+            tbody.innerHTML = '';
+            selectAbono.innerHTML = '<option value="">-- Selecciona un Cliente con Deuda --</option>';
+
+            if (creditos.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="empty-state">No hay registros de clientes ni saldos fiados en la libreta.</td></tr>`;
+                return;
+            }
+
+            creditos.forEach(c => {
+                // 1. Renderizar fila de la tabla principal
+                const badgeClass = c.saldo > 0 ? 'badge danger' : 'badge success';
+                const badgeLabel = c.saldo > 0 ? `$${c.saldo.toFixed(2)} Pendiente` : 'Al Corriente (Pagado)';
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${c.nombre}</strong></td>
+                        <td><span class="${badgeClass}">${badgeLabel}</span></td>
+                        <td><span style="color: var(--text-muted); font-size: 0.9rem;">${c.articulos}</span></td>
+                    </tr>
+                `;
+
+                // 2. Poblar select de abonos sólo si tiene saldo deudor
+                if (c.saldo > 0) {
+                    selectAbono.innerHTML += `<option value="${c.id}">${c.nombre} (Debe: $${c.saldo.toFixed(2)})</option>`;
+                }
+            });
+        }
+    </script>
+</body>
+</html>

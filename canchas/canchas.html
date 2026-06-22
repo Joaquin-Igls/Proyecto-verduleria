@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚽ StadiumManager - Renta de Canchas</title>
+    <style>
+        :root {
+            --pitch-green: #15803d;
+            --pitch-dark: #166534;
+            --pitch-light: #bbf7d0;
+            --accent-neon: #eab308;
+            --text-dark: #0f172a;
+            --danger: #b91c1c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            overflow-x: hidden;
+            position: relative;
+            /* FONDO DE CAMPO DE FÚTBOL */
+            background: linear-gradient(rgba(22, 101, 52, 0.6), rgba(22, 101, 52, 0.7)), 
+                        url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=1200') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        /* --- ANIMACIÓN DE BALONES MOVIÉNDOSE EN EL FONDO --- */
+        .soccer-ball-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .ball {
+            position: absolute;
+            font-size: 2.5rem;
+            opacity: 0.7;
+            animation: floatBall linear infinite;
+        }
+
+        /* Posiciones iniciales y tiempos diferentes para cada balón */
+        .ball:nth-child(1) { left: 5%; top: 80%; animation-duration: 12s; }
+        .ball:nth-child(2) { left: 25%; top: 20%; animation-duration: 15s; }
+        .ball:nth-child(3) { left: 55%; top: 60%; animation-duration: 10s; }
+        .ball:nth-child(4) { left: 80%; top: 15%; animation-duration: 18s; }
+        .ball:nth-child(5) { left: 90%; top: 75%; animation-duration: 14s; }
+
+        @keyframes floatBall {
+            0% { transform: translateY(0) rotate(0deg) scale(0.8); }
+            50% { transform: translateY(-80px) rotate(180deg) scale(1.1); }
+            100% { transform: translateY(0) rotate(360deg) scale(0.8); }
+        }
+
+        /* --- PANEL CENTRAL CONTENEDOR --- */
+        .stadium-panel {
+            max-width: 950px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 35px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border: 2px solid var(--pitch-light);
+            position: relative;
+            z-index: 10; /* Por encima de los balones animados */
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid var(--pitch-green);
+            padding-bottom: 15px;
+        }
+
+        header h1 {
+            color: var(--pitch-dark);
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        header p {
+            color: #475569;
+            font-size: 0.95rem;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        h3 {
+            color: var(--pitch-dark);
+            font-size: 1.15rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* FORMULARIOS GRID */
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--pitch-dark);
+            text-transform: uppercase;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: white;
+            outline: none;
+            color: var(--text-dark);
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--pitch-green);
+            box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15);
+        }
+
+        button {
+            background: var(--pitch-green);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: var(--pitch-dark);
+        }
+
+        /* TABLA DE RESERVACIONES */
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 14px 16px;
+        }
+
+        th {
+            background: var(--pitch-light);
+            color: var(--pitch-dark);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        tr {
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        tr:last-child {
+            border-bottom: none;
+        }
+
+        .badge-status {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .badge-status.pago { background: #dcfce7; color: #15803d; }
+        .badge-status.pendiente { background: #fee2e2; color: #991b1b; }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CAPA DE BALONES DE FONDO ANIMADOS -->
+    <div class="soccer-ball-animation">
+        <div class="ball">⚽</div>
+        <div class="ball">⚽</div>
+        <div class="ball">⚽</div>
+        <div class="ball">⚽</div>
+        <div class="ball">⚽</div>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <div class="stadium-panel">
+        <header>
+            <h1>⚽ StadiumManager</h1>
+            <p>Sistema Anti-Duplicados para Apartado y Renta de Canchas</p>
+        </header>
+
+        <!-- REGISTRAR APARTADO -->
+        <section>
+            <h3>📅 Reservar Horario de Cancha</h3>
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Nombre del Cliente</label>
+                    <input type="text" id="renta-cliente" placeholder="Ej. Roberto Gómez">
+                </div>
+                <div class="input-group">
+                    <label>Seleccionar Cancha</label>
+                    <select id="renta-cancha">
+                        <option value="Cancha 1 - Fútbol 7">⚽ Cancha 1 - Fútbol 7</option>
+                        <option value="Cancha 2 - Fútbol 7">⚽ Cancha 2 - Fútbol 7</option>
+                        <option value="Cancha 3 - Fútbol Rapido">👟 Cancha 3 - Fútbol Rápido</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Fecha y Hora</label>
+                    <!-- Agrupado por bloques de hora para validación -->
+                    <input type="datetime-local" id="renta-fecha">
+                </div>
+                <div class="input-group" style="justify-content: flex-end;">
+                    <button onclick="registrarCancha()">Apartar Cancha</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TABLA DE DISPONIBILIDAD / REPORTES -->
+        <section>
+            <h3>📊 Bitácora de Ocupación y Pagos</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Cancha Asignada</th>
+                            <th>Fecha y Horario</th>
+                            <th>Estatus Financiero</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-rentas">
+                        <!-- Carga dinámica -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Datos iniciales de ejemplo
+        let rentas = JSON.parse(localStorage.getItem('stadium_rentas')) || [
+            { id: 1, cliente: "FC Cuervos", cancha: "Cancha 1 - Fútbol 7", fecha: "2026-06-25T19:00", pagado: true },
+            { id: 2, cliente: "Amigos de la Cuadra", cancha: "Cancha 2 - Fútbol 7", fecha: "2026-06-25T20:00", pagado: false }
+        ];
+
+        renderizarRentas();
+
+        function registrarCancha() {
+            const cliente = document.getElementById('renta-cliente').value.trim();
+            const cancha = document.getElementById('renta-cancha').value;
+            const fecha = document.getElementById('renta-fecha').value;
+
+            if (!cliente || !fecha) {
+                alert("Completa todos los campos para verificar el horario.");
+                return;
+            }
+
+            // --- VALIDACIÓN CRÍTICA ANTI-DUPLICADOS ---
+            // Revisa si ya existe esa misma cancha apartada exactamente al mismo tiempo
+            const conflicto = rentas.some(r => r.cancha === cancha && r.fecha === fecha);
+
+            if (conflicto) {
+                alert(`⚠️ ¡ERROR DE TRASLAPE! La [${cancha}] ya se encuentra reservada en el horario seleccionado (${fecha.replace('T', ' ')}). Elige otro horario o cancha.`);
+                return;
+            }
+
+            // Si pasa la validación, se guarda con éxito
+            rentas.push({
+                id: Date.now(),
+                cliente: cliente,
+                cancha: cancha,
+                fecha: fecha,
+                pagado: false
+            });
+
+            guardarYActualizar();
+            document.getElementById('renta-cliente').value = '';
+            document.getElementById('renta-fecha').value = '';
+            alert("✓ Reservación asignada con éxito sin duplicados.");
+        }
+
+        function togglePago(id) {
+            let renta = rentas.find(r => r.id === id);
+            if (renta) {
+                renta.pagado = !renta.pagado;
+                guardarYActualizar();
+            }
+        }
+
+        function guardarYActualizar() {
+            localStorage.setItem('stadium_rentas', JSON.stringify(rentas));
+            renderizarRentas();
+        }
+
+        function renderizarRentas() {
+            const tbody = document.getElementById('tabla-rentas');
+            tbody.innerHTML = '';
+
+            if (rentas.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No hay reservaciones registradas en el sistema.</td></tr>`;
+                return;
+            }
+
+            // Ordenar por fecha para tener un reporte limpio
+            rentas.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+
+            rentas.forEach(r => {
+                const fechaFormateada = r.fecha.replace('T', ' ');
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>👤 ${r.cliente}</strong></td>
+                        <td>${r.cancha}</td>
+                        <td>📅 ${fechaFormateada} hs</td>
+                        <td>
+                            <span class="badge-status ${r.pagaged || r.pagado ? 'pago' : 'pendiente'}">
+                                ${r.pagado ? '✔ Pagado ($400)' : '❌ Pendiente'}
+                            </span>
+                        </td>
+                        <td>
+                            <button style="padding:6px 12px; font-size:0.8rem; background: var(--pitch-dark);" onclick="togglePago(${r.id})">
+                                💵 Cambiar Pago
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>

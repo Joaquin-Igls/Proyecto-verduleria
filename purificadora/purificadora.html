@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💧 AquaRoute - Control de Garrafones</title>
+    <style>
+        :root {
+            --aqua-blue: #0284c7;
+            --aqua-dark: #0c4a6e;
+            --aqua-light: #e0f2fe;
+            --success: #16a34a;
+            --pending: #ea580c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            /* IMAGEN GRANDE DE FONDO (CAMIÓN REPARTIDOR / AGUA) */
+            background: linear-gradient(rgba(12, 74, 110, 0.6), rgba(12, 74, 110, 0.7)), 
+                        url('https://images.unsplash.com/photo-1523362628745-0c100150b504?w=1200') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        /* CONTENEDOR PRINCIPAL ENCIMA DEL FONDO */
+        .glass-container {
+            max-width: 950px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 16px;
+            padding: 35px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--aqua-light);
+            padding-bottom: 15px;
+        }
+
+        header h1 {
+            color: var(--aqua-dark);
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        header p {
+            color: #475569;
+            font-size: 0.95rem;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        h3 {
+            color: var(--aqua-dark);
+            font-size: 1.15rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* FORMULARIOS EN LÍNEA */
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--aqua-dark);
+            text-transform: uppercase;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: white;
+            outline: none;
+            color: #1e293b;
+            transition: border 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--aqua-blue);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        button {
+            background: var(--aqua-blue);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: var(--aqua-dark);
+        }
+
+        /* ESTRUCTURA DE TABLA DE REPARTO */
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 14px 16px;
+        }
+
+        th {
+            background: var(--aqua-light);
+            color: var(--aqua-dark);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        tr {
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        tr:last-child {
+            border-bottom: none;
+        }
+
+        /* ESTADOS DE ENTREGA Y PAGO */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        .badge.success { background: #dcfce7; color: #15803d; }
+        .badge.pending { background: #ffedd5; color: #c2410c; }
+
+        .btn-action {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            background: transparent;
+            border: 1px solid var(--aqua-blue);
+            color: var(--aqua-blue);
+        }
+        .btn-action:hover {
+            background: var(--aqua-blue);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glass-container">
+        <header>
+            <h1>💧 AquaRoute</h1>
+            <p>Monitoreo de Pedidos, Entregas y Cobranza de Garrafones</p>
+        </header>
+
+        <!-- SECCIÓN REGISTRAR PEDIDO -->
+        <section>
+            <h3>🚚 Asignar Nuevo Pedido a Ruta</h3>
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Cliente / Dirección</label>
+                    <input type="text" id="route-cliente" placeholder="Ej. Ma. Luisa - Av. Central 402">
+                </div>
+                <div class="input-group">
+                    <label>Cantidad (Garrafones)</label>
+                    <input type="number" id="route-cantidad" min="1" placeholder="Ej. 3">
+                </div>
+                <div class="input-group">
+                    <label>Precio Unitario ($)</label>
+                    <input type="number" id="route-precio" value="45" placeholder="Precio">
+                </div>
+                <div class="input-group" style="justify-content: flex-end;">
+                    <button onclick="agregarPedido()">Enviar a Ruta</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN MONITOR DE REPARTO -->
+        <section>
+            <h3>📋 Hoja de Ruta Actual del Repartidor</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cliente y Dirección</th>
+                            <th>Garrafones</th>
+                            <th>Total a Cobrar</th>
+                            <th>Entrega</th>
+                            <th>Cobro</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-pedidos">
+                        <!-- Carga dinámica -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Datos locales de simulación
+        let pedidos = JSON.parse(localStorage.getItem('aqua_pedidos')) || [
+            { id: 1, cliente: "Tiendita Don José - Calle 5", cantidad: 5, precio: 45, entregado: true, cobrado: true },
+            { id: 2, cliente: "Residencial Olivos Int. 12", cantidad: 2, precio: 45, entregado: false, cobrado: false }
+        ];
+
+        renderizarTabla();
+
+        function agregarPedido() {
+            const cliente = document.getElementById('route-cliente').value.trim();
+            const cantidad = parseInt(document.getElementById('route-cantidad').value);
+            const precio = parseFloat(document.getElementById('route-precio').value);
+
+            if (!cliente || isNaN(cantidad) || cantidad <= 0 || isNaN(precio)) {
+                alert("Por favor introduce los datos completos del pedido.");
+                return;
+            }
+
+            pedidos.push({
+                id: Date.now(),
+                cliente: cliente,
+                cantidad: cantidad,
+                precio: precio,
+                entregado: false,
+                cobrado: false
+            });
+
+            guardarYActualizar();
+            document.getElementById('route-cliente').value = '';
+            document.getElementById('route-cantidad').value = '';
+        }
+
+        function toggleEntrega(id) {
+            let ped = pedidos.find(p => p.id === id);
+            if (ped) {
+                ped.entregado = !ped.entregado;
+                guardarYActualizar();
+            }
+        }
+
+        function toggleCobro(id) {
+            let ped = pedidos.find(p => p.id === id);
+            if (ped) {
+                ped.cobrado = !ped.cobrado;
+                guardarYActualizar();
+            }
+        }
+
+        function guardarYActualizar() {
+            localStorage.setItem('aqua_pedidos', JSON.stringify(pedidos));
+            renderizarTabla();
+        }
+
+        function renderizarTabla() {
+            const tbody = document.getElementById('tabla-pedidos');
+            tbody.innerHTML = '';
+
+            if (pedidos.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No hay pedidos asignados en la ruta de hoy.</td></tr>`;
+                return;
+            }
+
+            pedidos.forEach(p => {
+                const total = p.cantidad * p.precio;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>📍 ${p.cliente}</strong></td>
+                        <td>${p.cantidad} pzas</td>
+                        <td><strong>$${total.toFixed(2)}</strong></td>
+                        <td>
+                            <span class="badge ${p.entregado ? 'success' : 'pending'}">
+                                ${p.entregado ? '✔ Entregado' : '⏳ Pendiente'}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge ${p.cobrado ? 'success' : 'pending'}">
+                                ${p.cobrado ? '💰 Pagado' : '❌ Por Cobrar'}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 5px;">
+                                <button class="btn-action" onclick="toggleEntrega(${p.id})">📦 Disp</button>
+                                <button class="btn-action" onclick="toggleCobro(${p.id})">💵 Cobro</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>

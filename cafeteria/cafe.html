@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Café Campus - Sistema de Control Aesthetic</title>
+    <style>
+        :root {
+            --latte-cream: #fbf8f3;
+            --cozy-beige: #f3ece0;
+            --soft-brown: #8c7866;
+            --dark-espresso: #4a3b32;
+            --rose-pastel: #e8c5c8;
+            --mint-pastel: #cbdcd1;
+            --shadow-soft: 0 10px 30px rgba(74, 59, 50, 0.08);
+            --radius-aesthetic: 16px;
+        }
+
+        /* --- ESTILO BASE MINIMALISTA Y CÁLIDO --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            /* Se asume el uso de gym.jpg de fondo, pero aplicando un filtro superpuesto beige cálido para mimetizarlo al estilo café */
+            background: linear-gradient(rgba(251, 248, 243, 0.88), rgba(243, 236, 224, 0.92)), url('gym.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            padding: 80px 20px 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--dark-espresso);
+        }
+
+        /* --- CONTENEDOR PRINCIPAL TIPO BOUTIQUE --- */
+        .cafe-container {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(140, 120, 102, 0.15);
+            border-radius: var(--radius-aesthetic);
+            padding: 45px;
+            position: relative;
+            box-shadow: var(--shadow-soft);
+            backdrop-filter: blur(5px);
+        }
+
+        /* --- EMBLEMA CENTRADO (REUTILIZANDO DECOS.JPG COMO LOGO DE LA CAFETERÍA) --- */
+        .logo-bistro {
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 100px;
+            background-image: url('decos.jpg');
+            background-size: cover;
+            background-position: center;
+            border-radius: 50%;
+            border: 4px solid #fff;
+            box-shadow: 0 6px 15px rgba(74, 59, 50, 0.15);
+            z-index: 10;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 1px dashed rgba(140, 120, 102, 0.3);
+            padding-bottom: 25px;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.4rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: var(--dark-espresso);
+            font-family: 'Georgia', serif;
+            font-style: italic;
+        }
+
+        header h1 span {
+            color: var(--soft-brown);
+            font-weight: 400;
+        }
+
+        header p {
+            color: var(--soft-brown);
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        /* --- SECCIONES DE LA CAFETERÍA --- */
+        .section-bistro {
+            margin-bottom: 40px;
+        }
+
+        .section-bistro h2 {
+            font-family: 'Georgia', serif;
+            font-size: 1.3rem;
+            color: var(--dark-espresso);
+            margin-bottom: 20px;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-bistro h2::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(140, 120, 102, 0.15);
+        }
+
+        /* --- LAYOUTS Y FORMULARIOS --- */
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            align-items: flex-end;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.8rem;
+            color: var(--soft-brown);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        input, select {
+            padding: 12px 16px;
+            border: 1px solid rgba(140, 120, 102, 0.25);
+            background: var(--latte-cream);
+            color: var(--dark-espresso);
+            font-size: 0.95rem;
+            outline: none;
+            border-radius: 25px; /* Bordes redondeados más orgánicos y aesthetic */
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--soft-brown);
+            background: #fff;
+            box-shadow: 0 0 8px rgba(140, 120, 102, 0.1);
+        }
+
+        /* --- BOTONES AESTHETIC --- */
+        button {
+            background: var(--dark-espresso);
+            color: var(--latte-cream);
+            border: none;
+            padding: 12px 28px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: var(--soft-brown);
+            transform: translateY(-1px);
+        }
+
+        button.btn-rose {
+            background: var(--rose-pastel);
+            color: var(--dark-espresso);
+        }
+        button.btn-rose:hover {
+            background: #dfb215;
+            background-color: #dfb0b4;
+        }
+
+        /* --- TABLAS Y MENÚS --- */
+        .menu-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: var(--radius-aesthetic);
+            border: 1px solid rgba(140, 120, 102, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            background: #fff;
+        }
+
+        th, td {
+            padding: 14px 18px;
+            text-align: left;
+        }
+
+        th {
+            background: var(--cozy-beige);
+            color: var(--dark-espresso);
+            font-family: 'Georgia', serif;
+            font-weight: normal;
+            font-style: italic;
+            border-bottom: 1px solid rgba(140, 120, 102, 0.1);
+        }
+
+        tr {
+            border-bottom: 1px solid rgba(140, 120, 102, 0.05);
+        }
+
+        tr:hover td {
+            background: var(--latte-cream);
+        }
+
+        /* --- TARJETAS COZY (ESTADÍSTICAS / CORTE) --- */
+        .analytics-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .cozy-card {
+            background: var(--latte-cream);
+            border: 1px solid rgba(140, 120, 102, 0.1);
+            padding: 25px;
+            border-radius: var(--radius-aesthetic);
+        }
+
+        .cozy-card h3 {
+            font-family: 'Georgia', serif;
+            font-size: 1.1rem;
+            color: var(--soft-brown);
+            margin-bottom: 15px;
+            font-weight: 400;
+        }
+
+        .ranking-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed rgba(140, 120, 102, 0.15);
+        }
+
+        .ranking-item span.qty {
+            font-weight: 600;
+            color: var(--dark-espresso);
+            background: var(--mint-pastel);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .badge-stock {
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        .badge-stock.ok {
+            background: var(--mint-pastel);
+            color: #3b664c;
+        }
+        .badge-stock.low {
+            background: var(--rose-pastel);
+            color: #7c4246;
+        }
+
+        .cash-value {
+            font-size: 2rem;
+            font-family: 'Georgia', serif;
+            color: var(--dark-espresso);
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cafe-container">
+        <!-- MARCO DECOS.JPG COMO MEDALLÓN SUPERIOR AESTHETIC -->
+        <div class="logo-bistro"></div>
+
+        <header>
+            <h1>Café <span>Campus</span></h1>
+            <p>• Gestión de Ventas, Inventarios y Analítica Escolar •</p>
+        </header>
+
+        <!-- SECCIÓN 1: REGISTRO DE VENTAS RÁPIDAS -->
+        <div class="section-bistro">
+            <h2>✨ Registrar Nueva Venta</h2>
+            <div class="grid-inputs">
+                <div class="input-group">
+                    <label>Seleccionar Producto</label>
+                    <select id="venta-producto">
+                        <!-- Opciones dinámicas según inventario -->
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Cantidad Vendida</label>
+                    <input type="number" id="venta-cantidad" min="1" value="1">
+                </div>
+                <div class="input-group">
+                    <button onclick="registrarVenta()">Completar Pedido</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: INVENTARIO DE PRODUCTOS -->
+        <div class="section-bistro">
+            <h2>📦 Menú e Inventario de Suministros</h2>
+            <div class="menu-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Precio Unitario</th>
+                            <th>Disponibilidad (Stock)</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-inventario">
+                        <!-- Carga dinámica -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3 Y 4: ESTADÍSTICAS DE LO MÁS VENDIDO Y CORTE DE CAJA -->
+        <div class="section-bistro">
+            <h2>📊 Estadísticas & Corte de Caja</h2>
+            <div class="analytics-container">
+                
+                <!-- LO MÁS VENDIDO (ESTADÍSTICAS) -->
+                <div class="cozy-card">
+                    <h3>🏆 Productos Más Vendidos</h3>
+                    <ul class="ranking-list" id="lista-ranking">
+                        <!-- Ranking automatizado -->
+                    </ul>
+                </div>
+
+                <!-- CORTE DE CAJA -->
+                <div class="cozy-card" style="background: var(--cozy-beige);">
+                    <h3>💰 Corte de Caja Dinámico</h3>
+                    <p style="font-size: 0.85rem; color: var(--soft-brown); text-transform: uppercase; letter-spacing: 1px;">Ingresos Acumulados Hoy</p>
+                    <div class="cash-value" id="caja-total">$0.00</div>
+                    <div style="margin-top: 20px; display: flex; gap: 10px;">
+                        <button class="btn-rose" style="width: 100%;" onclick="ejecutarCorteCaja()">Hacer Corte de Caja</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Catálogo e Inventario Base de la Cafetería
+        let inventario = JSON.parse(localStorage.getItem('cafe_inventario')) || [
+            { id: 1, nombre: "Iced Caramel Latte", categoria: "Bebidas", precio: 45, stock: 40, vendidos: 18 },
+            { id: 2, nombre: "Matcha Frappé", categoria: "Bebidas", precio: 50, stock: 25, vendidos: 24 },
+            { id: 3, nombre: "Croissant de Jamón y Queso", categoria: "Alimentos", precio: 35, stock: 15, vendidos: 12 },
+            { id: 4, nombre: "Brownie de Chocolate Fudge", categoria: "Postres", precio: 28, stock: 8, vendidos: 30 },
+            { id: 5, nombre: "Bagel de Pavo Clásico", categoria: "Alimentos", precio: 48, stock: 3, vendidos: 5 }
+        ];
+
+        let cajaHistorica = parseFloat(localStorage.getItem('cafe_caja')) || 0;
+
+        // Inicializar Aplicación
+        actualizarInterfaz();
+
+        function registrarVenta() {
+            const idProd = parseInt(document.getElementById('venta-producto').value);
+            const cantidad = parseInt(document.getElementById('venta-cantidad').value);
+
+            if (!idProd || isNaN(cantidad) || cantidad <= 0) {
+                alert("Selecciona un producto y cantidad válidos.");
+                return;
+            }
+
+            let producto = inventario.find(p => p.id === idProd);
+
+            if (producto) {
+                if (producto.stock < cantidad) {
+                    alert(`¡Stock insuficiente! Solo quedan ${producto.stock} unidades de ${producto.nombre}.`);
+                    return;
+                }
+
+                // Procesar venta e impactos
+                producto.stock -= cantidad;
+                producto.vendidos += cantidad;
+                cajaHistorica += (producto.precio * cantidad);
+
+                localStorage.setItem('cafe_inventario', JSON.stringify(inventario));
+                localStorage.setItem('cafe_caja', cajaHistorica);
+
+                alert(`Venta registrada: ${cantidad}x ${producto.nombre}`);
+                actualizarInterfaz();
+                document.getElementById('venta-cantidad').value = 1;
+            }
+        }
+
+        function ejecutarCorteCaja() {
+            if (cajaHistorica === 0) {
+                alert("La caja está vacía, no hay ventas registradas para este turno.");
+                return;
+            }
+            alert(`--- CORTE DE CAJA EXITOSO ---\nTotal Recaudado en el Turno: $${cajaHistorica.toFixed(2)}\nSe ha guardado el reporte y reiniciado el flujo del día.`);
+            cajaHistorica = 0;
+            localStorage.setItem('cafe_caja', cajaHistorica);
+            actualizarInterfaz();
+        }
+
+        function actualizarInterfaz() {
+            const tbody = document.getElementById('tabla-inventario');
+            const selectProd = document.getElementById('venta-producto');
+            const listaRanking = document.getElementById('lista-ranking');
+            const txtCaja = document.getElementById('caja-total');
+
+            tbody.innerHTML = '';
+            selectProd.innerHTML = '<option value="">-- Elige un antojo --</option>';
+            listaRanking.innerHTML = '';
+
+            // Mostrar Total en Caja
+            txtCaja.innerText = `$${cajaHistorica.toLocaleString('es-MX', {minimumFractionDigits: 2})}`;
+
+            // Renderizar Inventario y Selectores
+            inventario.forEach(p => {
+                selectProd.innerHTML += `<option value="${p.id}">${p.nombre} ($${p.precio})</option>`;
+
+                const badgeStock = p.stock > 5 
+                    ? `<span class="badge-stock ok">Disponible (${p.stock})</span>`
+                    : `<span class="badge-stock low">Por agotarse (${p.stock})</span>`;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${p.nombre}</strong></td>
+                        <td>${p.categoria}</td>
+                        <td>$${p.precio.toFixed(2)}</td>
+                        <td>${p.stock} pzas</td>
+                        <td>${badgeStock}</td>
+                    </tr>
+                `;
+            });
+
+            // Generar Estadísticas de los más vendidos (Clonando y ordenando de mayor a menor)
+            let copiaRanking = [...inventario];
+            copiaRanking.sort((a, b) => b.vendidos - a.vendidos);
+
+            copiaRanking.slice(0, 4).forEach(p => {
+                listaRanking.innerHTML += `
+                    <li class="ranking-item">
+                        <span>${p.nombre}</span>
+                        <span class="qty">${p.vendidos} vendidos</span>
+                    </li>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>

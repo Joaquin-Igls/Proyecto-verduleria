@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🦷 DentalCare - Expediente y Citas</title>
+    <style>
+        :root {
+            --teal-clinical: #0f766e;
+            --teal-light: #ccfbf1;
+            --teal-dark: #115e59;
+            --text-dark: #0f172a;
+            --danger: #be123c;
+            --success: #15803d;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            /* CONFIGURACIÓN DE LA IMAGEN DE FONDO SOLICITADA */
+            background: linear-gradient(rgba(15, 118, 110, 0.4), rgba(15, 118, 110, 0.5)), 
+                        url('image_57f95d.jpg') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        /* PANEL CENTRAL CON CAPA PROTECTORA TRANSLÚCIDA */
+        .clinic-panel {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+            border-bottom: 2px solid var(--teal-light);
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            color: var(--teal-dark);
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        header p {
+            color: #475569;
+            font-size: 1rem;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        h3 {
+            color: var(--teal-dark);
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-left: 4px solid var(--teal-clinical);
+            padding-left: 10px;
+        }
+
+        /* DISEÑO DE FORMULARIO GRID */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 35px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #334155;
+            text-transform: uppercase;
+        }
+
+        input, select, textarea {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: #f8fafc;
+            outline: none;
+            color: var(--text-dark);
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--teal-clinical);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+        }
+
+        button {
+            background: var(--teal-clinical);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        button:hover {
+            background: var(--teal-dark);
+        }
+
+        /* CONTENEDOR DE LA AGENDA / EXPEDIENTES */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 16px;
+        }
+
+        th {
+            background: var(--teal-light);
+            color: var(--teal-dark);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        tr {
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        tr:last-child {
+            border-bottom: none;
+        }
+
+        .treatment-badge {
+            font-size: 0.85rem;
+            background: #f1f5f9;
+            padding: 4px 8px;
+            border-radius: 6px;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .status-payment {
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+        .status-payment.liquidado { color: var(--success); }
+        .status-payment.pendiente { color: var(--danger); }
+
+        .empty-records {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CONTENEDOR FLOTANTE CON FILTRO DE DESENFOQUE -->
+    <div class="clinic-panel">
+        <header>
+            <h1>🦷 DentalCare Pro</h1>
+            <p>Sistema Integral de Expedientes Clínicos y Agenda de Tratamientos</p>
+        </header>
+
+        <!-- SECCIÓN FORMULARIO INGRESO -->
+        <section>
+            <h3>📋 Registrar Paciente y Cita Diagnóstica</h3>
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Nombre del Paciente</label>
+                    <input type="text" id="dent-paciente" placeholder="Ej. Carlos Mendoza">
+                </div>
+                <div class="input-group">
+                    <label>Tratamiento / Procedimiento</label>
+                    <select id="dent-tratamiento">
+                        <option>🩺 Valoración Inicial</option>
+                        <option>✨ Limpieza Ultrasónica</option>
+                        <option>🦷 Endodoncia Molar</option>
+                        <option>💎 Resina Estética</option>
+                        <option>😷 Extracción Quirúrgica</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Fecha y Hora de Cita</label>
+                    <input type="datetime-local" id="dent-fecha">
+                </div>
+                <div class="input-group">
+                    <label>Costo del Procedimiento ($)</label>
+                    <input type="number" id="dent-costo" placeholder="0.00">
+                </div>
+            </div>
+            <div style="text-align: right; margin-bottom: 35px;">
+                <button onclick="registrarExpediente()">Dar de Alta en Agenda</button>
+            </div>
+        </section>
+
+        <!-- SECCIÓN EXPEDIENTES / AGENDA ELECTRONICA -->
+        <section>
+            <h3>🗂️ Expedientes Digitales e Historial Clínico</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Paciente</th>
+                            <th>Próxima Cita</th>
+                            <th>Tratamiento Historial</th>
+                            <th>Costo</th>
+                            <th>Estado de Pago</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-clinica">
+                        <!-- Renderizado automático -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Memoria interna
+        let clinicaDatos = JSON.parse(localStorage.getItem('dental_records')) || [
+            { id: 1, paciente: "Sofía Martínez", tratamiento: "🦷 Endodoncia Molar", fecha: "2026-06-25T16:00", costo: 2500, liquidado: false },
+            { id: 2, paciente: "Alejandro Ruiz", tratamiento: "✨ Limpieza Ultrasónica", fecha: "2026-06-26T10:30", costo: 600, liquidado: true }
+        ];
+
+        actualizarTabla();
+
+        function registrarExpediente() {
+            const paciente = document.getElementById('dent-paciente').value.trim();
+            const tratamiento = document.getElementById('dent-tratamiento').value;
+            const fecha = document.getElementById('dent-fecha').value;
+            const costo = parseFloat(document.getElementById('dent-costo').value);
+
+            if (!paciente || !fecha || isNaN(costo)) {
+                alert("Por favor rellena el expediente clínico con todos los campos obligatorios.");
+                return;
+            }
+
+            clinicaDatos.push({
+                id: Date.now(),
+                paciente: paciente,
+                tratamiento: tratamiento,
+                fecha: fecha,
+                costo: costo,
+                liquidado: false // Inicia pendiente por cobrar
+            });
+
+            guardar();
+            document.getElementById('dent-paciente').value = '';
+            document.getElementById('dent-fecha').value = '';
+            document.getElementById('dent-costo').value = '';
+        }
+
+        function togglePago(id) {
+            let record = clinicaDatos.find(r => r.id === id);
+            if (record) {
+                record.liquidado = !record.liquidado;
+                guardar();
+            }
+        }
+
+        function guardar() {
+            localStorage.setItem('dental_records', JSON.stringify(clinicaDatos));
+            actualizarTabla();
+        }
+
+        function actualizarTabla() {
+            const tbody = document.getElementById('tabla-clinica');
+            tbody.innerHTML = '';
+
+            if (clinicaDatos.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="empty-records">No hay expedientes activos ni citas agendadas.</td></tr>`;
+                return;
+            }
+
+            clinicaDatos.forEach(r => {
+                // Formatear fecha legible
+                const f = r.fecha.replace('T', ' ');
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>👤 ${r.paciente}</strong></td>
+                        <td>📅 ${f}</td>
+                        <td><span class="treatment-badge">${r.tratamiento}</span></td>
+                        <td><strong>$${r.costo.toFixed(2)}</strong></td>
+                        <td>
+                            <span class="status-payment ${r.liquidado ? 'liquidado' : 'pendiente'}">
+                                ${r.liquidado ? '● Liquidado' : '● Adeudo'}
+                            </span>
+                        </td>
+                        <td>
+                            <button style="padding:6px 12px; font-size:0.8rem; background: var(--teal-dark);" onclick="togglePago(${r.id})">
+                                🔄 Cobro
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>

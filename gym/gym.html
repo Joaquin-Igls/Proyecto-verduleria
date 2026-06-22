@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olympus Control - Sistema de Gestión de Gimnasio</title>
+    <style>
+        :root {
+            --gold-premium: #d4af37;
+            --gold-hover: #aa841c;
+            --dark-slate: #11141a;
+            --text-light: #f8f9fa;
+            --text-gray: #a0aec0;
+            --success-green: #2ecc71;
+            --shadow-elegant: 0 15px 35px rgba(0, 0, 0, 0.6);
+        }
+
+        /* --- ESTILO TIPOGRÁFICO LIMPIO Y ELEGANTE --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background-image: url('gym.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            padding: 60px 20px 40px 20px; /* Más espacio superior para la imagen flotante */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-light);
+        }
+
+        /* --- CONTENEDOR PRINCIPAL TRANSPARENTE --- */
+        .dashboard-container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(17, 20, 26, 0.85);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 8px;
+            padding: 40px;
+            position: relative;
+            box-shadow: var(--shadow-elegant);
+            backdrop-filter: blur(8px);
+        }
+
+        /* --- IMAGEN DECOS.JPG CENTRADA ARRIBA DEL TÍTULO --- */
+        .decoracion-superior {
+            position: absolute;
+            top: -45px; /* Lo eleva para que quede sobre el borde */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px; /* Tamaño elegante para un escudo o marco central */
+            height: 65px;
+            background-image: url('decos.jpg');
+            background-size: cover;
+            background-position: center;
+            border: 2px solid var(--gold-premium);
+            border-radius: 4px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 30px;
+            margin-bottom: 40px;
+            padding-top: 25px; /* Espacio de cortesía debajo de la foto decorativa */
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--text-light);
+        }
+
+        header h1 span {
+            color: var(--gold-premium);
+            font-weight: 700;
+        }
+
+        header p {
+            color: var(--text-gray);
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+
+        /* --- MÓDULOS DE CONTROL INDEPENDIENTES --- */
+        .control-section {
+            margin-bottom: 40px;
+        }
+
+        .control-section h2 {
+            font-size: 1.4rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold-premium);
+            margin-bottom: 20px;
+            font-weight: 600;
+            border-left: 4px solid var(--gold-premium);
+            padding-left: 12px;
+        }
+
+        /* --- GRID FORMULARIO Y HERRAMIENTAS --- */
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            align-items: flex-end;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        input, select {
+            padding: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+            font-size: 1rem;
+            outline: none;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--gold-premium);
+            background: rgba(17, 20, 26, 0.95);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        /* --- BOTONES PREMIUM --- */
+        button {
+            background: var(--gold-premium);
+            color: var(--dark-slate);
+            border: none;
+            padding: 15px 25px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+        }
+
+        button:hover {
+            background: var(--gold-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
+        }
+
+        button.btn-secundario {
+            background: transparent;
+            color: var(--text-light);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: none;
+        }
+
+        button.btn-secundario:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* --- TABLA ELEGANTE DE SOCIOS --- */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 16px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        th {
+            color: var(--text-gray);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        tr:hover td {
+            background: rgba(212, 175, 55, 0.03);
+            color: #ffffff;
+        }
+
+        /* --- ESTADOS DE MEMBRESÍA --- */
+        .badge-status {
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            border-radius: 2px;
+            letter-spacing: 1px;
+            display: inline-block;
+        }
+        .badge-status.activo {
+            color: var(--success-green);
+            background: rgba(46, 204, 113, 0.15);
+            border: 1px solid var(--success-green);
+        }
+        .badge-status.vencido {
+            color: #e74c3c;
+            background: rgba(231, 76, 60, 0.15);
+            border: 1px solid #e74c3c;
+        }
+
+        /* --- TARJETAS DE REPORTE --- */
+        .report-widgets {
+            display: flex;
+            justify-content: flex-start;
+            gap: 40px;
+            flex-wrap: wrap;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 25px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .widget {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .widget .title {
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .widget .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .widget .value.gold {
+            color: var(--gold-premium);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-gray);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- MARCO/IMAGEN DECOS.JPG EQUILIBRADA EN EL CENTRO SUPERIOR -->
+        <div class="decoracion-superior"></div>
+
+        <header>
+            <h1>OLYMPUS<span>CONTROL</span></h1>
+            <p>Panel de Recepción, Membresías y Entrenamiento</p>
+        </header>
+
+        <!-- SECCIÓN 1: REGISTRAR SOCIOS Y CONTROLAR PAGOS -->
+        <div class="control-section">
+            <h2>Registrar Nuevo Socio & Membresía</h2>
+            <div class="grid-inputs">
+                <div class="input-group">
+                    <label>Nombre Completo del Socio</label>
+                    <input type="text" id="socio-nombre" placeholder="Ej. Carlos Mendoza">
+                </div>
+                <div class="input-group">
+                    <label>Tipo de Membresía</label>
+                    <select id="socio-plan" onchange="actualizarPrecioOferta()">
+                        <option value="Mensual">Mensual Estándar</option>
+                        <option value="Trimestral">Trimestral Premium</option>
+                        <option value="Anual">Anual Élite</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Costo Pago ($)</label>
+                    <input type="number" id="socio-pago" value="450">
+                </div>
+                <div class="input-group">
+                    <button onclick="registrarSocio()">Dar de Alta Socio</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: CONTROL DE ASISTENCIA EXPEDIDA -->
+        <div class="control-section">
+            <h2>Registrar Asistencia Rápida</h2>
+            <div class="grid-inputs" style="grid-template-columns: 2fr 1fr;">
+                <div class="input-group">
+                    <label>Seleccionar Socio Activo</label>
+                    <select id="asistencia-socio">
+                        <!-- Opciones dinámicas -->
+                    </select>
+                </div>
+                <div class="input-group">
+                    <button class="btn-secundario" onclick="marcarAsistencia()">Marcar Entrada</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: TABLA GENERAL DE SOCIOS -->
+        <div class="control-section">
+            <h2>Listado General de Socios en Control</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Socio</th>
+                            <th>Nombre del Atleta</th>
+                            <th>Membresía</th>
+                            <th>Último Pago</th>
+                            <th>Última Asistencia</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-socios">
+                        <!-- Carga dinámica -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 4: EMITIR REPORTES DE BENEFICIOS / INGRESOS -->
+        <div class="control-section">
+            <h2>Reporte de Rendimiento Económico</h2>
+            <div class="report-widgets">
+                <div class="widget">
+                    <span class="title">Total Socios Activos</span>
+                    <span class="value" id="rep-total-socios">0</span>
+                </div>
+                <div class="widget">
+                    <span class="title">Ingresos Totales Recaudados</span>
+                    <span class="value gold" id="rep-total-ingresos">$0.00</span>
+                </div>
+                <div class="widget">
+                    <span class="title">Último Reporte Generado</span>
+                    <span class="value" id="rep-ultima-fecha" style="font-size: 1.1rem; margin-top: 8px;">Sin registros</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let baseSocios = JSON.parse(localStorage.getItem('olympus_socios')) || [
+            { id: 101, nombre: "Alejandro Silva", plan: "Mensual", pago: 450, asistencia: "Hoy 08:30 AM", estado: "activo" },
+            { id: 102, nombre: "Mariana Fuentes", plan: "Anual", pago: 4800, asistencia: "Ayer 19:15 PM", estado: "activo" },
+            { id: 103, nombre: "Roberto Gómez", plan: "Mensual", pago: 450, asistencia: "Hace 5 días", estado: "vencido" }
+        ];
+
+        renderizarGimnasio();
+
+        function actualizarPrecioOferta() {
+            const plan = document.getElementById('socio-plan').value;
+            const inputPago = document.getElementById('socio-pago');
+            if (plan === "Mensual") inputPago.value = 450;
+            if (plan === "Trimestral") inputPago.value = 1200;
+            if (plan === "Anual") inputPago.value = 4400;
+        }
+
+        function registrarSocio() {
+            const nombre = document.getElementById('socio-nombre').value.trim();
+            const plan = document.getElementById('socio-plan').value;
+            const pago = parseFloat(document.getElementById('socio-pago').value);
+
+            if (!nombre || isNaN(pago)) {
+                alert("Por favor ingrese el nombre del socio y el monto del pago.");
+                return;
+            }
+
+            baseSocios.push({
+                id: Math.floor(Math.random() * 899) + 200,
+                nombre: nombre,
+                plan: plan,
+                pago: pago,
+                asistencia: "Ninguna registrada",
+                estado: "activo"
+            });
+
+            guardarDatos();
+            document.getElementById('socio-nombre').value = '';
+        }
+
+        function marcarAsistencia() {
+            const idSocio = parseInt(document.getElementById('asistencia-socio').value);
+            if (!idSocio) {
+                alert("Seleccione un socio válido para registrar asistencia.");
+                return;
+            }
+
+            let socio = baseSocios.find(s => s.id === idSocio);
+            if (socio) {
+                const ahora = new Date();
+                socio.asistencia = `Hoy ${ahora.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+                alert(`Asistencia confirmada para el socio: ${socio.nombre}`);
+                guardarDatos();
+            }
+        }
+
+        function cambiarEstadoMembresia(id) {
+            let socio = baseSocios.find(s => s.id === id);
+            if (socio) {
+                socio.estado = socio.estado === "activo" ? "vencido" : "activo";
+                guardarDatos();
+            }
+        }
+
+        function guardarDatos() {
+            localStorage.setItem('olympus_socios', JSON.stringify(baseSocios));
+            renderizarGimnasio();
+        }
+
+        function renderizarGimnasio() {
+            const tbody = document.getElementById('lista-socios');
+            const selectAsistencia = document.getElementById('asistencia-socio');
+            
+            tbody.innerHTML = '';
+            selectAsistencia.innerHTML = '<option value="">-- Seleccionar Socio --</option>';
+
+            let ingresosAcumulados = 0;
+            let sociosActivosContador = 0;
+
+            if (baseSocios.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No hay socios dados de alta en el sistema actualmente.</td></tr>`;
+                document.getElementById('rep-total-socios').innerText = "0";
+                document.getElementById('rep-total-ingresos').innerText = "$0.00";
+                return;
+            }
+
+            baseSocios.forEach(s => {
+                ingresosAcumulados += s.pago;
+                if (s.estado === 'activo') sociosActivosContador++;
+
+                if (s.estado === 'activo') {
+                    selectAsistencia.innerHTML += `<option value="${s.id}">${s.nombre} (ID: #${s.id})</option>`;
+                }
+
+                const badge = s.estado === 'activo' 
+                    ? `<span class="badge-status activo" style="cursor:pointer;" onclick="cambiarEstadoMembresia(${s.id})">Activa</span>`
+                    : `<span class="badge-status vencido" style="cursor:pointer;" onclick="cambiarEstadoMembresia(${s.id})">Vencida</span>`;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>#${s.id}</strong></td>
+                        <td>${s.nombre}</td>
+                        <td>${s.plan}</td>
+                        <td>$${s.pago.toFixed(2)}</td>
+                        <td>${s.asistencia}</td>
+                        <td>${badge}</td>
+                        <td>
+                            <button class="btn-secundario" style="padding: 6px 12px; font-size: 0.8rem;" onclick="cambiarEstadoMembresia(${s.id})">
+                                Alternar Estado
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('rep-total-socios').innerText = sociosActivosContador;
+            document.getElementById('rep-total-ingresos').innerText = `$${ingresosAcumulados.toLocaleString('es-MX', {minimumFractionDigits: 2})}`;
+            
+            const fechaActual = new Date();
+            document.getElementById('rep-ultima-fecha').innerText = fechaActual.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+    </script>
+</body>
+</html>

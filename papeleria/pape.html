@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎒 Control de Inventario - Papelería</title>
+    <style>
+        :root {
+            --papel-yellow: #fbc02d;
+            --papel-blue: #0288d1;
+            --papel-red: #d32f2f;
+            --bg-canvas: #1870c9;
+            --text-dark: #334155;
+            --card-border: #4c6b94;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 30px 15px;
+        }
+
+        /* CONTENEDOR CENTRAL (DIFERENTE: Sin barra lateral, vista de tablero expandido) */
+        .scol-container {
+            width: 100%;
+            max-width: 1100px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.06);
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+        }
+
+        /* BANNER DE BIENVENIDA CON DISEÑO COLEGIAL Y DECORATIVO */
+        .school-banner {
+            background: linear-gradient(135deg, #0288d1 rgba(2, 136, 209, 0.8), #1e3a8a), 
+                        url('https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&q=80&w=1000') center/cover;
+            background-blend-mode: overlay;
+            color: rgb(214, 8, 8);
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .school-banner h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .school-banner p {
+            font-size: 1rem;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        /* CUADRÍCULA DE CONTROL OPERATIVO */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            padding: 35px;
+        }
+
+        /* DISEÑO DE MÓDULO ÚNICO */
+        .station-box {
+            background: #ffffff;
+            border: 2px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 25px;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .station-box:hover {
+            border-color: var(--papel-blue);
+            box-shadow: 0 8px 20px rgba(2, 136, 209, 0.05);
+        }
+
+        .station-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* FORMULARIOS INTERNOS */
+        .station-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        input, select {
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            background: #f8fafc;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--papel-blue);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(2, 136, 209, 0.1);
+        }
+
+        .btn-station {
+            background: var(--papel-blue);
+            color: white;
+            border: none;
+            padding: 13px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-station:hover { background: #0277bd; }
+        .btn-report { background: #475569; }
+        .btn-report:hover { background: #334155; }
+
+        /* LISTADOS Y REPORTES */
+        .inventory-scroll {
+            max-height: 280px;
+            overflow-y: auto;
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .item-row:last-child { border-bottom: none; }
+
+        .stock-tag {
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        /* ALERTAS DE STOCK (SEMÁFORO) */
+        .stock-ok { background: #dcfce7; color: #166534; }
+        .stock-low { background: #fee2e2; color: #991b1b; animation: pulse 2s infinite; }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        .report-summary {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #64748b;
+            font-weight: 600;
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scol-container">
+        
+        <!-- ENCABEZADO CON IMAGEN Y TEMÁTICA -->
+        <header class="school-banner">
+            <h1>✏️ Control Escolar & Papelería</h1>
+            <p>Monitoreo inteligente de existencias para prevenir desabasto en temporadas altas</p>
+        </header>
+
+        <!-- MALLA DE CONTROL OPERATIVO -->
+        <div class="workspace-grid">
+
+            <!-- MÓDULO 1: ENTRADAS (Altas e Inventario Inicial) -->
+            <section class="station-box">
+                <h2 class="station-title">📦 Registrar / Surtir Producto</h2>
+                <div class="station-form">
+                    <input type="text" id="prod-nombre" placeholder="Nombre del artículo (Ej: Cuaderno Raya, Lápiz del 2)">
+                    <input type="number" id="prod-cantidad" placeholder="Cantidad que ingresa" min="1">
+                    <input type="number" id="prod-minimo" placeholder="Stock mínimo de alerta (Ej: 5)" min="1">
+                    <button class="btn-station" onclick="registrarEntrada()">Agregar a Inventario</button>
+                </div>
+            </section>
+
+            <!-- MÓDULO 2: SALIDAS (Ventas o Despacho) -->
+            <section class="station-box">
+                <h2 class="station-title">📐 Registrar Salida (Venta)</h2>
+                <div class="station-form">
+                    <select id="select-salida">
+                        <option value="">-- Seleccionar Artículo --</option>
+                    </select>
+                    <input type="number" id="cant-salida" placeholder="Cantidad vendida / retirada" min="1">
+                    <button class="btn-station" style="background-color: #e65100;" onclick="registrarSalida()">Procesar Salida</button>
+                </div>
+            </section>
+
+            <!-- MÓDULO 3: CONSULTA DE EXISTENCIAS Y REPORTES -->
+            <section class="station-box" style="grid-column: 1 / -1;">
+                <h2 class="station-title">📋 Monitor de Existencias y Alertas Tempranas</h2>
+                
+                <div class="inventory-scroll">
+                    <div id="lista-inventario">
+                        <!-- Carga dinámica -->
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <div id="resumen-reporte" class="report-summary">Productos en catálogo: 0 | En alerta crítica: 0</div>
+                    <button class="btn-station btn-report" onclick="descargarReporteConsola()">Imprimir Reporte Administrativo</button>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        // Memoria local
+        let inventario = JSON.parse(localStorage.getItem('papeleria_inventario')) || [];
+
+        // Inicializar
+        actualizarTablas();
+
+        // 1. REGISTRAR O RE-SURTIR PRODUCTO
+        function registrarEntrada() {
+            const nombre = document.getElementById('prod-nombre').value.trim();
+            const cantidad = parseInt(document.getElementById('prod-cantidad').value);
+            const minimo = parseInt(document.getElementById('prod-minimo').value) || 5;
+
+            if (!nombre || isNaN(cantidad) || cantidad <= 0) {
+                alert("Por favor, ingresa una descripción del producto y una cantidad inicial válida.");
+                return;
+            }
+
+            let producto = inventario.find(p => p.nombre.toLowerCase() === nombre.toLowerCase());
+
+            if (producto) {
+                producto.stock += cantidad; // Si ya existe, se suma al stock
+            } else {
+                inventario.push({
+                    id: Date.now(),
+                    nombre: nombre,
+                    stock: cantidad,
+                    alertaMinima: minimo
+                });
+            }
+
+            guardarDatos();
+            document.getElementById('prod-nombre').value = '';
+            document.getElementById('prod-cantidad').value = '';
+            document.getElementById('prod-minimo').value = '';
+        }
+
+        // 2. REGISTRAR SALIDAS (VENTAS)
+        function registrarSalida() {
+            const productoId = document.getElementById('select-salida').value;
+            const cantidad = parseInt(document.getElementById('cant-salida').value);
+
+            if (!productoId || isNaN(cantidad) || cantidad <= 0) {
+                alert("Selecciona un artículo disponible e ingresa la cantidad vendida.");
+                return;
+            }
+
+            let producto = inventario.find(p => p.id == productoId);
+
+            if (producto) {
+                if (cantidad > producto.stock) {
+                    alert(`Operación cancelada. Solo cuentas con ${producto.stock} unidades disponibles de "${producto.nombre}".`);
+                    return;
+                }
+
+                producto.stock -= cantidad;
+                guardarDatos();
+                document.getElementById('cant-salida').value = '';
+            }
+        }
+
+        // 3. PERSISTENCIA Y RENDERIZADO VISUAL
+        function guardarDatos() {
+            localStorage.setItem('papeleria_inventario', JSON.stringify(inventario));
+            actualizarTablas();
+        }
+
+        function actualizarTablas() {
+            const contenedor = document.getElementById('lista-inventario');
+            const selectSalida = document.getElementById('select-salida');
+            const resumen = document.getElementById('resumen-reporte');
+
+            contenedor.innerHTML = '';
+            selectSalida.innerHTML = '<option value="">-- Seleccionar Artículo --</option>';
+
+            if (inventario.length === 0) {
+                contenedor.innerHTML = `<div class="item-row" style="color: #64748b; font-style: italic; justify-content: center;">El inventario está vacío. Agrega tus primeros artículos escolares arriba.</div>`;
+                resumen.innerText = "Productos en catálogo: 0 | En alerta crítica: 0";
+                return;
+            }
+
+            let criticos = 0;
+
+            inventario.forEach(p => {
+                const esBajo = p.stock <= p.alertaMinima;
+                if (esBajo) criticos++;
+
+                const tagClass = esBajo ? 'stock-tag stock-low' : 'stock-tag stock-ok';
+                const tagLabel = esBajo ? `⚠️ ¡Reabastecer ya! (${p.stock} pzas)` : `${p.stock} pzas disponibles`;
+
+                // Inyectar en lista visual
+                contenedor.innerHTML += `
+                    <div class="item-row">
+                        <div><strong>${p.nombre}</strong> <span style="font-size:0.8rem; color:#94a3b8; margin-left:8px;">(Mínimo requerido: ${p.alertaMinima})</span></div>
+                        <span class="${tagClass}">${tagLabel}</span>
+                    </div>
+                `;
+
+                // Inyectar en selector de ventas (salidas) sólo si tiene stock
+                if (p.stock > 0) {
+                    selectSalida.innerHTML += `<option value="${p.id}">${p.nombre} (Disponibles: ${p.stock})</option>`;
+                }
+            });
+
+            resumen.innerText = `Productos en catálogo: ${inventario.length} | En alerta crítica: ${criticos}`;
+        }
+
+        // 4. ELABORAR REPORTES ADMINISTRATIVOS EN CONSOLA
+        function descargarReporteConsola() {
+            if (inventario.length === 0) {
+                alert("No hay datos suficientes para generar un reporte.");
+                return;
+            }
+            console.clear();
+            console.log("=== 📜 REPORTES DE EXISTENCIAS - PAPELERÍA ===");
+            console.table(inventario.map(p => ({
+                "Artículo": p.nombre,
+                "Existencia": p.stock,
+                "Límite Alerta": p.alertaMinima,
+                "Estado": p.stock <= p.alertaMinima ? "🔴 CRÍTICO / REORDEN" : "🟢 DISPONIBLE"
+            })));
+            alert("Reporte elaborado con éxito. Abre las herramientas de desarrollo de tu navegador (F12 -> Consola) para auditar el informe completo en formato de tabla.");
+        }
+    </script>
+</body>
+</html>

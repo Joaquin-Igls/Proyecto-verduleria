@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌾 Tortillería La Tradicional - Sistema de Pedidos</title>
+    <style>
+        :root {
+            --vintage-cream: #fbf7ee;
+            --vintage-paper: #f4ecd8;
+            --corn-yellow: #eab308;
+            --charcoal: #2d2a26;
+            --mexican-red: #9a3412;
+            --olive-green: #3f6212;
+            --border-vintage: 2px solid #2d2a26;
+        }
+
+        /* --- TIPOGRAFÍA ESTILO IMPRENTA CLÁSICA --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+            color: var(--charcoal);
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--vintage-cream);
+            background-image: radial-gradient(var(--vintage-paper) 20%, transparent 20%),
+                              radial-gradient(var(--vintage-paper) 20%, transparent 20%);
+            background-size: 16px 16px;
+            background-position: 0 0, 8px 8px;
+            padding: 30px 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- CONTENEDOR TIPO CARTEL ANTIGUO --- */
+        .sistema-container {
+            max-width: 1000px;
+            width: 100%;
+            background: var(--vintage-paper);
+            border: 4px double var(--charcoal);
+            border-radius: 4px;
+            padding: 30px;
+            box-shadow: 12px 12px 0px rgba(45, 42, 38, 0.15);
+            position: relative;
+        }
+
+        /* Adorno de esquinas vintage */
+        .sistema-container::before {
+            content: "";
+            position: absolute;
+            top: 6px; left: 6px; right: 6px; bottom: 6px;
+            border: 1px solid var(--charcoal);
+            pointer-events: none;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+            border-bottom: 2px dashed var(--charcoal);
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            font-weight: 900;
+            letter-spacing: 1px;
+            color: var(--mexican-red);
+            text-shadow: 1px 1px 0px var(--corn-yellow);
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            font-style: italic;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- SECCIONES / TALONARIOS --- */
+        .seccion-talon {
+            background: var(--vintage-cream);
+            border: var(--border-vintage);
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 4px 4px 0px var(--charcoal);
+            position: relative;
+        }
+
+        .seccion-talon h3 {
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            background: var(--charcoal);
+            color: var(--vintage-cream);
+            display: inline-block;
+            padding: 4px 10px;
+            margin-bottom: 20px;
+            transform: rotate(-1deg);
+        }
+
+        /* --- FORMULARIOS --- */
+        .grid-formulario {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .campo-grupo {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        input, select {
+            padding: 10px;
+            border: var(--border-vintage);
+            background: var(--vintage-cream);
+            font-size: 0.95rem;
+            outline: none;
+            border-radius: 0;
+        }
+
+        input:focus, select:focus {
+            background: #fff;
+            box-shadow: inset 0 0 4px rgba(0,0,0,0.1);
+        }
+
+        /* --- BOTONES ESTILO SELLO --- */
+        button {
+            background: var(--mexican-red);
+            color: var(--vintage-cream);
+            border: var(--border-vintage);
+            padding: 11px 20px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.1s;
+            box-shadow: 3px 3px 0px var(--charcoal);
+        }
+
+        button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px var(--charcoal);
+        }
+
+        button.btn-pagar {
+            background: var(--olive-green);
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            box-shadow: 2px 2px 0px var(--charcoal);
+        }
+
+        /* --- TABLA HOJA DE REGISTRO VIEJA --- */
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px dashed var(--charcoal);
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: var(--vintage-paper);
+            border-bottom: var(--border-vintage);
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        tr:hover {
+            background: rgba(234, 179, 8, 0.1);
+        }
+
+        /* --- SELLOS DE ESTADO --- */
+        .sello {
+            padding: 2px 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 1px solid currentColor;
+            display: inline-block;
+            transform: rotate(-2deg);
+        }
+        .sello.pendiente { color: var(--mexican-red); border-color: var(--mexican-red); }
+        .sello.pagado { color: var(--olive-green); border-color: var(--olive-green); }
+
+        /* --- TOTALES / CAJA REGISTRADORA --- */
+        .caja-registradora {
+            display: flex;
+            justify-content: flex-end;
+            gap: 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-top: 2px double var(--charcoal);
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .caja-registradora span {
+            color: var(--mexican-red);
+        }
+
+        .mensaje-vacio {
+            text-align: center;
+            padding: 25px;
+            font-style: italic;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sistema-container">
+        <header>
+            <h1>🌾 Tortillería "La Tradicional"</h1>
+            <p>• Libro de Registro de Pedidos Mayores y Control de Caja •</p>
+        </header>
+
+        <!-- FORMULARIO DE REGISTRO (TALÓN DE ENTRADA) -->
+        <div class="seccion-talon">
+            <h3>[ Talón de Nuevo Pedido ]</h3>
+            <div class="grid-formulario">
+                <div class="campo-grupo">
+                    <label>Cliente / Negocio</label>
+                    <input type="text" id="ped-cliente" placeholder="Ej. Taquería El Pastor">
+                </div>
+                <div class="campo-grupo">
+                    <label>Cantidad (Kg)</label>
+                    <input type="number" id="ped-kilos" min="1" placeholder="0">
+                </div>
+                <div class="campo-grupo">
+                    <label>Fecha de Entrega</label>
+                    <input type="date" id="ped-fecha">
+                </div>
+                <div class="campo-grupo">
+                    <label>Hora Programada</label>
+                    <input type="time" id="ped-hora">
+                </div>
+                <div class="campo-grupo">
+                    <button onclick="anotarPedido()">Asentar Pedido</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- LIBRO DE ENTRADAS (TABLA PRINCIPAL) -->
+        <div class="seccion-talon">
+            <h3>[ Pedidos Programados y Pendientes ]</h3>
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Orden</th>
+                            <th>Cliente</th>
+                            <th>Kilos</th>
+                            <th>Entrega Programada</th>
+                            <th>Importe ($)</th>
+                            <th>Estado de Pago</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="libro-pedidos">
+                        <!-- Entradas dinámicas -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- CONSULTA DE VENTAS (CAJA TOTALIZADORA) -->
+            <div class="caja-registradora">
+                <div>Total Kg Programados: <span id="total-kg">0</span> Unidades</div>
+                <div>Caja Total Ventas: $<span id="total-dinero">0.00</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Precio por kilogramo de tortilla fijado
+        const PRECIO_KG = 24; 
+
+        // Base de datos local simulada con ejemplos clásicos
+        let pedidosTaller = JSON.parse(localStorage.getItem('tortilleria_pedidos')) || [
+            { id: 101, cliente: "Banquetes Doña María", kilos: 25, fecha: "2026-06-25", hora: "08:30", total: 600, pagado: false },
+            { id: 102, cliente: "Taquería Los Compadres", kilos: 50, fecha: "2026-06-25", hora: "14:00", total: 1200, pagado: true }
+        ];
+
+        // Inicializar el sistema al cargar la página
+        actualizarLibro();
+
+        function anotarPedido() {
+            const cliente = document.getElementById('ped-cliente').value.trim();
+            const kilos = parseFloat(document.getElementById('ped-kilos').value);
+            const fecha = document.getElementById('ped-fecha').value;
+            const hora = document.getElementById('ped-hora').value;
+
+            if (!cliente || !kilos || !fecha || !hora) {
+                alert("Atención: Debe rellenar todos los campos del talón para asentar el pedido.");
+                return;
+            }
+
+            const totalCalculado = kilos * PRECIO_KG;
+
+            // Insertar nuevo renglón al libro
+            pedidosTaller.push({
+                id: Math.floor(Math.random() * 900) + 100, // Número de nota vintage
+                cliente: cliente,
+                kilos: kilos,
+                fecha: fecha,
+                hora: hora,
+                total: totalCalculado,
+                pagado: false
+            });
+
+            guardarDatos();
+            
+            // Limpiar formulario de manera clásica
+            document.getElementById('ped-cliente').value = '';
+            document.getElementById('ped-kilos').value = '';
+            document.getElementById('ped-fecha').value = '';
+            document.getElementById('ped-hora').value = '';
+        }
+
+        function registrarPago(id) {
+            let pedido = pedidosTaller.find(p => p.id === id);
+            if (pedido) {
+                pedido.pagado = !pedido.pagado; // Cambiar alternancia de pago
+                guardarDatos();
+            }
+        }
+
+        function guardarDatos() {
+            localStorage.setItem('tortilleria_pedidos', JSON.stringify(pedidosTaller));
+            actualizarLibro();
+        }
+
+        function actualizarLibro() {
+            const tabla = document.getElementById('libro-pedidos');
+            tabla.innerHTML = '';
+
+            let acumuladoKg = 0;
+            let acumuladoDinero = 0;
+
+            if (pedidosTaller.length === 0) {
+                tabla.innerHTML = `<tr><td colspan="7" class="mensaje-vacio">El libro de registro se encuentra vacío el día de hoy.</td></tr>`;
+                document.getElementById('total-kg').innerText = "0";
+                document.getElementById('total-dinero').innerText = "0.00";
+                return;
+            }
+
+            // Acomodar por fecha cronológica para que no se pasen las entregas
+            pedidosTaller.sort((a, b) => new Date(a.fecha + 'T' + a.hora) - new Date(b.fecha + 'T' + b.hora));
+
+            pedidosTaller.forEach(p => {
+                acumuladoKg += p.kilos;
+                acumuladoDinero += p.total;
+
+                // Formatear estados estéticos
+                const selloPago = p.pagado 
+                    ? `<span class="sello pagado">✓ Cobrado</span>` 
+                    : `<span class="sello pendiente">✗ Pendiente</span>`;
+
+                const botonTexto = p.pagado ? "Deber" : "Cobrar";
+
+                // Formatear fecha para legibilidad clásica
+                const [anio, mes, dia] = p.fecha.split('-');
+                const fechaLimpia = `${dia}/${mes}/${anio}`;
+
+                tabla.innerHTML += `
+                    <tr>
+                        <td><strong>#${p.id}</strong></td>
+                        <td>${p.cliente}</td>
+                        <td>${p.kilos} Kg</td>
+                        <td>📆 ${fechaLimpia} - ⏰ ${p.hora} hrs</td>
+                        <td>$${p.total.toFixed(2)}</td>
+                        <td>${selloPago}</td>
+                        <td>
+                            <button class="btn-pagar" onclick="registrarPago(${p.id})">
+                                ${botonTexto}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // Actualizar contadores totales de ventas y producción
+            document.getElementById('total-kg').innerText = acumuladoKg;
+            document.getElementById('total-dinero').innerText = acumuladoDinero.toFixed(2);
+        }
+    </script>
+</body>
+</html>

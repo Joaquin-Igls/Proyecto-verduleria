@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>☢️ Med-Tek Genéricos - Sistema de Inventario Pip-Boy 3000</title>
+    <style>
+        :root {
+            --pip-green: #00ff66;
+            --pip-green-dim: rgba(0, 255, 102, 0.2);
+            --pip-green-dark: #003311;
+            --pip-alert: #ff3333;
+            --pip-alert-dim: rgba(255, 51, 51, 0.2);
+            --pip-warning: #ffb700;
+        }
+
+        /* --- ESTILOS INTERFAZ ROBCO PIP-BOY --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Impact', 'Courier New', Courier, monospace;
+            color: var(--pip-green);
+        }
+
+        /* Desactivar suavizado para apariencia retro CRT */
+        html, body {
+            background-color: #000;
+            image-rendering: pixelated;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 30px 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+
+            /* FONDO APOCALÍPTICO / TERRENO DE FALLOUT */
+            background: linear-gradient(rgba(0, 15, 5, 0.75), rgba(0, 15, 5, 0.85)), 
+                        url('fallout.jpg') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        /* --- EFECTO LÍNEAS DE ESCANEO CRT (SCANLINES) --- */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 9999;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+        }
+
+        /* --- TERMINAL ROBCO INDUSTRIAL --- */
+        .pipboy-container {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(0, 20, 5, 0.75);
+            border: 3px solid var(--pip-green);
+            border-radius: 12px;
+            padding: 25px;
+            position: relative;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 0 25px var(--pip-green-dim), inset 0 0 20px rgba(0, 255, 102, 0.15);
+        }
+
+        header {
+            border-bottom: 3px solid var(--pip-green);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            position: relative;
+        }
+
+        .header-text h1 {
+            font-size: 2.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-style: italic;
+            text-shadow: 0 0 10px var(--pip-green);
+        }
+
+        .header-text .status-bar {
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        /* --- MINI IMAGEN DE MINIATURA SUPERIOR DE FALLOUT --- */
+        .fallout-badge {
+            width: 90px;
+            height: 90px;
+            border: 2px solid var(--pip-green);
+            border-radius: 6px;
+            background: url('fallout.jpg') no-repeat center center;
+            background-size: cover;
+            box-shadow: 0 0 10px var(--pip-green-dim);
+            align-self: center;
+        }
+
+        /* --- SECCIONES RECTANGULARES RADIACTIVAS --- */
+        .modulo-sistema {
+            border: 2px solid var(--pip-green);
+            padding: 20px;
+            margin-bottom: 30px;
+            background: rgba(0, 30, 10, 0.4);
+            position: relative;
+        }
+
+        .modulo-sistema h3 {
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: var(--pip-green);
+            color: #000;
+            display: inline-block;
+            padding: 2px 12px;
+            font-style: italic;
+            margin-top: -35px;
+            margin-bottom: 20px;
+            text-shadow: none;
+        }
+
+        /* --- FORMULARIOS INGRESO DE MEDICAMENTOS --- */
+        .grid-robco {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            align-items: flex-end;
+        }
+
+        .input-block {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 2px solid var(--pip-green);
+            background: #000;
+            color: var(--pip-green);
+            font-size: 1.2rem;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            outline: none;
+            text-transform: uppercase;
+        }
+
+        input:focus, select:focus {
+            box-shadow: 0 0 12px var(--pip-green);
+            background: var(--pip-green-dark);
+        }
+
+        /* --- BOTONES DE ACCIÓN PIP-BOY --- */
+        button {
+            background: var(--pip-green);
+            color: #000;
+            border: 2px solid var(--pip-green);
+            padding: 12px 24px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-style: italic;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 8px var(--pip-green-dim);
+        }
+
+        button:hover {
+            background: #000;
+            color: var(--pip-green);
+            box-shadow: 0 0 15px var(--pip-green);
+        }
+
+        button.btn-vender {
+            padding: 6px 12px;
+            font-size: 1rem;
+            background: transparent;
+            color: var(--pip-green);
+        }
+        button.btn-vender:hover {
+            background: var(--pip-green);
+            color: #000;
+        }
+
+        /* --- MONITOR DE INVENTARIO TOTALMENTE TRANSPARENTE --- */
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1.3rem;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px 10px;
+            border: none;
+            /* Texto puro flotando sobre el fondo con resplandor Pip-Boy */
+            text-shadow: 0 0 4px var(--pip-green-dim), 2px 2px 2px #000;
+        }
+
+        th {
+            color: #000;
+            background: var(--pip-green);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            font-style: italic;
+            letter-spacing: 1px;
+        }
+
+        tr {
+            border-bottom: 1px solid var(--pip-green-dim);
+        }
+
+        tr:hover td {
+            background: rgba(0, 255, 102, 0.1);
+        }
+
+        /* --- ALERTAS RAD (CRÍTICAS) --- */
+        .alerta-rad {
+            padding: 3px 8px;
+            border-radius: 0;
+            font-size: 1.05rem;
+            text-transform: uppercase;
+            font-weight: bold;
+            border: 2px solid currentColor;
+            display: inline-block;
+            font-style: italic;
+        }
+        .alerta-rad.critico {
+            color: var(--pip-alert);
+            border-color: var(--pip-alert);
+            background: var(--pip-alert-dim);
+            animation: blinkAlert 1s infinite alternate;
+            text-shadow: 0 0 5px var(--pip-alert);
+        }
+        .alerta-rad.agotado {
+            color: var(--pip-warning);
+            border-color: var(--pip-warning);
+            background: rgba(255, 183, 0, 0.1);
+            text-shadow: 0 0 5px var(--pip-warning);
+        }
+        .alerta-rad.estable {
+            color: var(--pip-green);
+            border-color: var(--pip-green);
+            background: var(--pip-green-dim);
+        }
+
+        @keyframes blinkAlert {
+            0% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        /* --- CUADRO DE CONTADORES DE PÉRDIDAS --- */
+        .vats-analytics {
+            display: flex;
+            justify-content: flex-end;
+            gap: 30px;
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            border-top: 2px dashed var(--pip-green);
+            padding-top: 15px;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        .vats-analytics span {
+            font-weight: bold;
+            text-shadow: 0 0 5px var(--pip-green);
+        }
+
+        .vats-analytics .perdida-evitada {
+            color: var(--pip-warning);
+            text-shadow: 0 0 5px var(--pip-warning);
+        }
+
+        .empty-terminal {
+            text-align: center;
+            padding: 30px;
+            font-style: italic;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="pipboy-container">
+        <header>
+            <div class="header-text">
+                <h1>⚡ Med-Tek Genéricos</h1>
+                <div class="status-bar">RobCo OS v3000.22.06</div>
+            </div>
+            <!-- IMAGEN MINIATURA INTEGRADA EN EL COPETE DE LA INTERFAZ -->
+            <div class="fallout-badge"></div>
+        </header>
+
+        <!-- REGISTRO / INGRESO DE LOTES (FORMULARIO) -->
+        <div class="modulo-sistema">
+            <h3>[ Ingresar Fármaco al Almacén ]</h3>
+            <div class="grid-robco">
+                <div class="input-block">
+                    <label>Nombre del Medicamento</label>
+                    <input type="text" id="farm-nombre" placeholder="Ej. RadAway (Paracetamol)">
+                </div>
+                <div class="input-group grid-robco" style="grid-template-columns: 1fr 1fr; gap: 10px; padding: 0;">
+                    <div class="input-block">
+                        <label>Stock Inicial</label>
+                        <input type="number" id="farm-stock" min="0" placeholder="0">
+                    </div>
+                    <div class="input-block">
+                        <label>Precio Caps ($)</label>
+                        <input type="number" id="farm-precio" min="0" placeholder="0">
+                    </div>
+                </div>
+                <div class="input-block">
+                    <label>Fecha de Caducidad</label>
+                    <input type="date" id="farm-caducidad">
+                </div>
+                <div class="input-block">
+                    <button onclick="registrarLote()">Cargar Lote</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MONITOR DE INVENTARIO Y ALERTAS -->
+        <div class="modulo-sistema">
+            <h3>[ Base de Datos de Suministros Clínicos ]</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Suministro Químico</th>
+                            <th>Existencia</th>
+                            <th>Precio Unitario</th>
+                            <th>Caducidad Lote</th>
+                            <th>Estatus Diagnóstico</th>
+                            <th>Despachar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventario-pipboy">
+                        <!-- Datos cargados mediante Pip-Boy -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- REPORTES DE CONTROL DE PÉRDIDAS -->
+            <div class="vats-analytics">
+                <div>Total Ventas: <span id="total-ventas">0</span> CHIPS</div>
+                <div>Lotes en Riesgo: <span id="total-riesgo" class="perdida-evitada">0</span> Unidades</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let medicamentos = JSON.parse(localStorage.getItem('pipboy_farmacia')) || [
+            { id: 1, nombre: "Stimpak Genérico (Ibuprofeno)", stock: 8, precio: 45, caducidad: "2026-06-30" },
+            { id: 2, nombre: "Rad-X Pro (Amoxicilina)", stock: 0, precio: 120, caducidad: "2027-11-15" },
+            { id: 3, nombre: "Mentats Sabor Menta (Metformina)", stock: 34, precio: 85, caducidad: "2028-03-22" }
+        ];
+
+        let totalVentas = parseFloat(localStorage.getItem('pipboy_ventas_total')) || 0;
+
+        actualizarTerminal();
+
+        function registrarLote() {
+            const nombre = document.getElementById('farm-nombre').value.trim();
+            const stock = parseInt(document.getElementById('farm-stock').value);
+            const precio = parseFloat(document.getElementById('farm-precio').value);
+            const caducidad = document.getElementById('farm-caducidad').value;
+
+            if (!nombre || isNaN(stock) || isNaN(precio) || !caducidad) {
+                alert("ERROR CRÍTICO: DATOS INCOMPLETOS EN EL COLECTOR DE LOTES.");
+                return;
+            }
+
+            medicamentos.push({
+                id: Date.now(),
+                nombre: nombre,
+                stock: stock,
+                precio: precio,
+                caducidad: caducidad
+            });
+
+            guardarYRefrescar();
+            
+            document.getElementById('farm-nombre').value = '';
+            document.getElementById('farm-stock').value = '';
+            document.getElementById('farm-precio').value = '';
+            document.getElementById('farm-caducidad').value = '';
+        }
+
+        function procesarVenta(id) {
+            let item = medicamentos.find(m => m.id === id);
+            if (item && item.stock > 0) {
+                item.stock--;
+                totalVentas += item.precio;
+                localStorage.setItem('pipboy_ventas_total', totalVentas);
+                guardarYRefrescar();
+            }
+        }
+
+        function guardarYRefrescar() {
+            localStorage.setItem('pipboy_farmacia', JSON.stringify(medicamentos));
+            actualizarTerminal();
+        }
+
+        function actualizarTerminal() {
+            const tbody = document.getElementById('inventario-pipboy');
+            tbody.innerHTML = '';
+
+            let lotesEnRiesgo = 0;
+            const hoy = new Date();
+
+            if (medicamentos.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="empty-terminal">--- NO SE DETECTAN INSUMOS EN LA BASE DE DATOS LOCAL ---</td></tr>`;
+                document.getElementById('total-ventas').innerText = "0";
+                document.getElementById('total-riesgo').innerText = "0";
+                return;
+            }
+
+            medicamentos.forEach(m => {
+                const fechaCad = new Date(m.caducidad);
+                const diffTiempo = fechaCad - hoy;
+                const diffDias = Math.ceil(diffTiempo / (1000 * 60 * 60 * 24));
+
+                let statusTexto = "Estable";
+                let statusClase = "estable";
+
+                if (diffDias <= 15) {
+                    statusTexto = "☢️ Caducidad Próxima / Crítica";
+                    statusClase = "critico";
+                    if(m.stock > 0) lotesEnRiesgo++;
+                } else if (m.stock === 0) {
+                    statusTexto = "⚠️ Almacén Agotado";
+                    statusClase = "agotado";
+                }
+
+                const [anio, mes, dia] = m.caducidad.split('-');
+                const fechaLegible = `${dia}/${mes}/${anio}`;
+
+                const habilitarBoton = m.stock > 0 ? '' : 'disabled style="opacity:0.3; cursor:not-allowed;"';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>🧪 ${m.nombre}</strong></td>
+                        <td>${m.stock} UNIDADES</td>
+                        <td>$${m.precio.toFixed(2)}</td>
+                        <td>${fechaLegible}</td>
+                        <td>
+                            <span class="alerta-rad ${statusClase}">
+                                ${statusTexto}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn-vender" ${habilitarBoton} onclick="procesarVenta(${m.id})">
+                                💊 Despachar 1
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('total-ventas').innerText = totalVentas.toFixed(2);
+            document.getElementById('total-riesgo').innerText = lotesEnRiesgo;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✂️ Agenda Estética - Control de Citas</title>
+    <style>
+        :root {
+            --primary: #8e24aa;
+            --primary-hover: #6a1b9a;
+            --primary-light: #f3e5f5;
+            --bg-body: #fdf8fe;
+            --text-dark: #2e1534;
+            --text-muted: #78647c;
+            --border: #e1d5e3;
+            --accent: #e91e63;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+        body { 
+            background: var(--bg-body); 
+            color: var(--text-dark); 
+            display: flex; 
+            min-height: 100vh; 
+        }
+
+        /* BARRA LATERAL ELEGANTE */
+        .sidebar { 
+            width: 260px; 
+            background: #2e1534; 
+            color: white; 
+            padding: 25px 20px; 
+            display: flex; 
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+        }
+
+        .sidebar h2 { 
+            font-size: 1.1rem; 
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid rgba(255,255,255,0.08); 
+            padding-bottom: 20px; 
+            margin-bottom: 25px; 
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #f3e5f5;
+        }
+
+        .nav-btn { 
+            background: none; 
+            border: none; 
+            color: #bfaabf; 
+            padding: 14px 18px; 
+            text-align: left; 
+            font-size: 0.95rem; 
+            cursor: pointer; 
+            border-radius: 8px; 
+            margin-bottom: 8px; 
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease; 
+        }
+
+        .nav-btn:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-btn.active { 
+            background: var(--primary); 
+            color: white; 
+            box-shadow: 0 4px 12px rgba(142, 36, 170, 0.3);
+        }
+
+        /* DISEÑO CENTRAL CENTRADO ESTILO AGENDA */
+        .main { 
+            flex: 1; 
+            padding: 40px; 
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-y: auto; 
+        }
+
+        .section { 
+            background: white; 
+            padding: 40px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 30px rgba(142, 36, 170, 0.04); 
+            width: 100%;
+            max-width: 850px;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* DECORACIÓN TEMÁTICA SUTIL DE FONDO (Tijeras / Peine) */
+        .section::before {
+            content: "✂️";
+            position: absolute;
+            top: -20px;
+            right: -10px;
+            font-size: 7rem;
+            opacity: 0.04;
+            pointer-events: none;
+            transform: rotate(-20deg);
+        }
+
+        h3 { 
+            color: var(--primary); 
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-top: 0; 
+            padding-bottom: 12px; 
+            margin-bottom: 25px; 
+            border-bottom: 2px solid var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sub-title {
+            margin-top: 40px;
+            font-size: 1.15rem;
+            color: var(--text-dark);
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* FORMULARIOS */
+        .form-group { 
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px; 
+            margin-bottom: 20px; 
+        }
+
+        input, select { 
+            padding: 14px; 
+            border: 1px solid var(--border); 
+            border-radius: 8px; 
+            font-size: 0.95rem; 
+            outline: none; 
+            background: #fffbfe;
+            color: var(--text-dark);
+            transition: all 0.25s ease;
+            width: 100%;
+        }
+
+        input:focus, select:focus { 
+            border-color: var(--primary); 
+            background: white;
+            box-shadow: 0 0 0 3px rgba(142, 36, 170, 0.1);
+        }
+
+        /* BOTONES */
+        button { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+            font-weight: 600; 
+            padding: 14px 28px; 
+            border-radius: 8px; 
+            font-size: 0.95rem;
+            transition: all 0.25s ease; 
+        }
+
+        button:hover { 
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        /* DISEÑO DE CALENDARIO / LISTA DE CITAS */
+        .agenda-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .agenda-item {
+            display: grid;
+            grid-template-columns: 140px 1fr auto;
+            align-items: center;
+            background: #fffbfe;
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--primary);
+            border-radius: 10px;
+            padding: 16px 20px;
+            transition: all 0.2s ease;
+        }
+
+        .agenda-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(142, 36, 170, 0.05);
+            background: white;
+        }
+
+        /* BLOQUE DE FECHA ESTILO CALENDARIO */
+        .agenda-date {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.95rem;
+            border-right: 1px solid var(--border);
+            padding-right: 15px;
+        }
+
+        .agenda-info {
+            padding-left: 20px;
+        }
+
+        .agenda-client {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 3px;
+        }
+
+        .agenda-service {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: var(--primary-light);
+            padding: 3px 10px;
+            border-radius: 12px;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        /* BOTONES INTERNOS DE ACCIÓN */
+        .btn-action-wa {
+            background: #25d366;
+            color: white;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            border-radius: 6px;
+        }
+        .btn-action-wa:hover {
+            background: #128c7e;
+        }
+
+        .btn-delete {
+            background: none;
+            color: #cbd5e1;
+            padding: 8px;
+            margin-left: 8px;
+            font-size: 1rem;
+        }
+        .btn-delete:hover {
+            color: var(--accent);
+            background: none;
+            transform: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 40px;
+            font-style: italic;
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            background: #fffbfe;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>💇‍♀️ Glamour Agenda</h2>
+        <button class="nav-btn active">📅 Citas de Hoy</button>
+    </div>
+
+    <div class="main">
+        <div class="section">
+            <h3>✂️ Agendar Nueva Cita</h3>
+            <div class="form-group">
+                <input type="text" id="cliente-nombre" placeholder="Nombre de la clienta / cliente" required>
+                <input type="tel" id="cliente-telefono" placeholder="Número de Celular (Para enviar WhatsApp)" required>
+                <select id="servicio-tipo">
+                    <option>💇‍♂️ Corte de Cabello</option>
+                    <option>🎨 Tinte y Colorimetría</option>
+                    <option>💄 Maquillaje Profesional</option>
+                    <option>💅 Manicura y Pedicura</option>
+                    <option>✨ Tratamiento Capilar</option>
+                </select>
+                <input type="datetime-local" id="cita-fecha" required>
+            </div>
+            <div style="text-align: right;">
+                <button onclick="registrarCita()">Asegurar Cita en Agenda</button>
+            </div>
+
+            <h3 class="sub-title">🪮 Próximas Citas Programadas</h3>
+            <div class="agenda-grid" id="lista-agenda">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        // Cargar citas guardadas o iniciar vacío
+        let citas = JSON.parse(localStorage.getItem('estetica_citas')) || [];
+
+        // Renderizar al iniciar
+        renderizarAgenda();
+
+        function registrarCita() {
+            const nombre = document.getElementById('cliente-nombre').value.trim();
+            const telefono = document.getElementById('cliente-telefono').value.trim();
+            const servicio = document.getElementById('servicio-tipo').value;
+            const fechaVal = document.getElementById('cita-fecha').value;
+
+            if (!nombre || !telefono || !fechaVal) {
+                alert("Por favor, llena todos los campos para poder registrar la reservación.");
+                return;
+            }
+
+            // Crear el objeto de la cita
+            const nuevaCita = {
+                id: Date.now(),
+                nombre: nombre,
+                telefono: telefono,
+                servicio: servicio,
+                fecha: fechaVal
+            };
+
+            citas.push(nuevaCita);
+            
+            // Ordenar las citas de la más cercana a la más lejana automáticamente
+            citas.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+
+            guardarYActualizar();
+
+            // Limpiar cajas de texto
+            document.getElementById('cliente-nombre').value = '';
+            document.getElementById('cliente-telefono').value = '';
+            document.getElementById('cita-fecha').value = '';
+        }
+
+        function guardarYActualizar() {
+            localStorage.setItem('estetica_citas', JSON.stringify(citas));
+            renderizarAgenda();
+        }
+
+        function renderizarAgenda() {
+            const contenedor = document.getElementById('lista-agenda');
+            contenedor.innerHTML = '';
+
+            if (citas.length === 0) {
+                contenedor.innerHTML = `<div class="empty-state">No hay citas agendadas por el momento. La libreta está libre.</div>`;
+                return;
+            }
+
+            citas.forEach(c => {
+                // Formatear la fecha para que luzca limpia (Ej: 21/06 14:30)
+                const f = new Date(c.fecha);
+                const dia = String(f.getDate()).padStart(2, '0');
+                const mes = String(f.getMonth() + 1).padStart(2, '0');
+                const hora = String(f.getHours()).padStart(2, '0');
+                const mins = String(f.getMinutes()).padStart(2, '0');
+                const fechaFormateada = `📅 ${dia}/${mes} - ${hora}:${mins} hs`;
+
+                // Construir la hilera estilizada tipo bloque de calendario
+                const item = document.createElement('div');
+                item.className = 'agenda-item';
+
+                // Mensaje automatizado para el link de WhatsApp
+                const mensajeWA = encodeURIComponent(`¡Hola ${c.nombre}! Te recordamos tu cita para el servicio de *${c.servicio}* programada el día ${dia}/${mes} a las ${hora}:${mins}. Te esperamos en Glamour Estética. ✂️`);
+
+                item.innerHTML = `
+                    <div class="agenda-date">${fechaFormateada}</div>
+                    <div class="agenda-info">
+                        <div class="agenda-client">${c.nombre}</div>
+                        <div class="agenda-service">${c.servicio}</div>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <a href="https://wa.me/${c.telefono}?text=${mensajeWA}" target="_blank">
+                            <button class="btn-action-wa">💬 Recordatorio</button>
+                        </a>
+                        <button class="btn-delete" onclick="eliminarCita(${c.id})">✕</button>
+                    </div>
+                `;
+
+                contenedor.appendChild(item);
+            });
+        }
+
+        function eliminarCita(id) {
+            if (confirm("¿Quieres cancelar o eliminar esta cita del calendario?")) {
+                citas = citas.filter(c => c.id !== id);
+                guardarYActualizar();
+            }
+        }
+    </script>
+</body>
+</html>

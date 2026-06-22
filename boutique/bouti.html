@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛍️ Luxury Boutique - Control de Apartados</title>
+    <style>
+        :root {
+            --boutique-dark: #2c2520;
+            --boutique-gold: #c5a880;
+            --boutique-gold-hover: #b3946b;
+            --boutique-bg: #fbf9f6;
+            --text-main: #4a403a;
+            --border-color: #e8e2dc;
+            --success: #606c38;
+            --danger: #bc6c25;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Garamond', 'Segoe UI', serif; }
+
+        body {
+            background: var(--boutique-bg);
+            color: var(--text-main);
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* DISEÑO DE CONTENEDOR EN BLOCK ELEGANTE */
+        .boutique-container {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            padding: 40px;
+            border-radius: 4px;
+            box-shadow: 0 20px 40px rgba(44, 37, 32, 0.04);
+            border: 1px solid var(--border-color);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 1px solid var(--boutique-gold);
+            padding-bottom: 25px;
+            margin-bottom: 35px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            color: var(--boutique-dark);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        header p {
+            font-size: 1rem;
+            font-style: italic;
+            color: #8c7e74;
+            margin-top: 5px;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--boutique-dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* DISEÑO GRID DOS COLUMNAS PRINCIPALES */
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+
+        /* FORMULARIOS ESTILO BOUTIQUE */
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .input-box {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-box label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            color: var(--boutique-dark);
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            background: #fffcf9;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--boutique-gold);
+            background: white;
+        }
+
+        button {
+            background: var(--boutique-dark);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: var(--boutique-gold);
+        }
+
+        /* VISTA DE APARTADOS (TARJETAS DE PRENDAS) */
+        .apartados-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .apartado-item {
+            display: grid;
+            grid-template-columns: 90px 1fr auto;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            background: #fffcf9;
+            gap: 20px;
+            position: relative;
+        }
+
+        /* CONTENEDOR DE IMAGEN DE PRENDA */
+        .prenda-img-wrapper {
+            width: 90px;
+            height: 90px;
+            background: #f0ebe5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .prenda-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .info-main h4 {
+            font-size: 1.1rem;
+            color: var(--boutique-dark);
+            margin-bottom: 4px;
+        }
+
+        .info-main p {
+            font-size: 0.9rem;
+            color: #7c6f64;
+            margin-bottom: 2px;
+        }
+
+        .financials {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            align-items: flex-end;
+        }
+
+        /* ETIQUETAS DE ESTADO (AVISO FECHAS LÍMITE) */
+        .status-badge {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: bold;
+            padding: 4px 8px;
+            letter-spacing: 0.5px;
+            color: white;
+            display: inline-block;
+        }
+        .status-badge.vigente { background: var(--success); }
+        .status-badge.vencido { background: var(--danger); }
+
+        .btn-abono {
+            background: none;
+            color: var(--boutique-gold);
+            border: 1px solid var(--boutique-gold);
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        .btn-abono:hover {
+            background: var(--boutique-gold);
+            color: white;
+        }
+
+        .empty-msg {
+            text-align: center;
+            padding: 40px;
+            font-style: italic;
+            color: #a89a90;
+            border: 1px dashed var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="boutique-container">
+        <header>
+            <h1>✦ Luxury Boutique ✦</h1>
+            <p>Sistema de Gestión y Control de Prendas Apartadas</p>
+        </header>
+
+        <div class="layout-grid">
+            
+            <!-- SECCIÓN NUEVO APARTADO -->
+            <section>
+                <h3>📌 Registrar Nuevo Apartado</h3>
+                <div class="form-row">
+                    <div class="input-box">
+                        <label>Cliente</label>
+                        <input type="text" id="cl-nombre" placeholder="Nombre completo">
+                    </div>
+                    <div class="input-box">
+                        <label>Prenda / Artículo</label>
+                        <select id="prod-prenda">
+                            <option value="👗 Vestido de Gala Nocturno|https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=150">👗 Vestido de Gala Nocturno</option>
+                            <option value="🧥 Abrigo de Lana Camel|https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150">🧥 Abrigo de Lana Camel</option>
+                            <option value="👜 Bolso de Piel Ejecutivo|https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=150">👜 Bolso de Piel Ejecutivo</option>
+                            <option value="👠 Tacones Stiletto Negros|https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=150">👠 Tacones Stiletto Negros</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="input-box">
+                        <label>Precio Total ($)</label>
+                        <input type="number" id="prod-precio" placeholder="0.00">
+                    </div>
+                    <div class="input-box">
+                        <label>Anticipo / Primer Pago ($)</label>
+                        <input type="number" id="prod-anticipo" placeholder="0.00">
+                    </div>
+                    <div class="input-box">
+                        <label>Fecha Límite de Liquidación</label>
+                        <input type="date" id="prod-limite">
+                    </div>
+                </div>
+                
+                <div style="text-align: right;">
+                    <button onclick="guardarApartado()">Crear Registro de Apartado</button>
+                </div>
+            </section>
+
+            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 10px 0;">
+
+            <!-- SECCIÓN LISTADO GENERAL -->
+            <section>
+                <h3>📦 Historial Activo de Apartados</h3>
+                <div class="apartados-list" id="lista-apartados">
+                    <!-- Los bloques de ropa aparecerán aquí -->
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        // Simulación de base de datos local
+        let apartados = JSON.parse(localStorage.getItem('boutique_apartados')) || [];
+
+        renderizarApartados();
+
+        function guardarApartado() {
+            const cliente = document.getElementById('cl-nombre').value.trim();
+            const prendaData = document.getElementById('prod-prenda').value.split('|');
+            const precio = parseFloat(document.getElementById('prod-precio').value);
+            const anticipo = parseFloat(document.getElementById('prod-anticipo').value);
+            const limite = document.getElementById('prod-limite').value;
+
+            if (!cliente || isNaN(precio) || isNaN(anticipo) || !limite) {
+                alert("Por favor, complete todos los campos de manera correcta.");
+                return;
+            }
+
+            if (anticipo > precio) {
+                alert("El anticipo no puede ser mayor que el precio total de la prenda.");
+                return;
+            }
+
+            const nuevoApartado = {
+                id: Date.now(),
+                cliente: cliente,
+                prendaNombre: prendaData[0],
+                prendaImg: prendaData[1],
+                precio: precio,
+                abonado: anticipo,
+                fechaLimite: limite
+            };
+
+            apartados.push(nuevoApartado);
+            actualizarLocal();
+            
+            // Limpiar campos simples
+            document.getElementById('cl-nombre').value = '';
+            document.getElementById('prod-precio').value = '';
+            document.getElementById('prod-anticipo').value = '';
+            document.getElementById('prod-limite').value = '';
+        }
+
+        function renderizarApartados() {
+            const lista = document.getElementById('lista-apartados');
+            lista.innerHTML = '';
+
+            if (apartados.length === 0) {
+                lista.innerHTML = `<div class="empty-msg">No hay registros de apartados vigentes en este momento.</div>`;
+                return;
+            }
+
+            // Fecha de hoy para comparar plazos límite
+            const hoy = new Date();
+            hoy.setHours(0,0,0,0);
+
+            apartados.forEach(ap => {
+                const saldoRestante = ap.precio - ap.abonado;
+                
+                // Evaluar si la fecha ya expiró o sigue vigente
+                const fechaLimiteObj = new Date(ap.fechaLimite + "T00:00:00");
+                const esVencido = fechaLimiteObj < hoy;
+
+                const item = document.createElement('div');
+                item.className = 'apartado-item';
+
+                item.innerHTML = `
+                    <div class="prenda-img-wrapper">
+                        <img src="${ap.prendaImg}" alt="${ap.prendaNombre}">
+                    </div>
+                    <div class="info-main">
+                        <h4>${ap.prendaNombre}</h4>
+                        <p><strong>Cliente:</strong> ${ap.cliente}</p>
+                        <p><strong>Límite:</strong> ${ap.fechaLimite.split('-').reverse().join('/')}</p>
+                        <span class="status-badge ${esVencido ? 'vencido' : 'vigente'}">
+                            ${esVencido ? '⚠️ Plazo Vencido' : '✓ En Tiempo'}
+                        </span>
+                    </div>
+                    <div class="financials">
+                        <p><strong>Total:</strong> $${ap.precio.toFixed(2)}</p>
+                        <p style="color: var(--success);"><strong>Abonado:</strong> $${ap.abonado.toFixed(2)}</p>
+                        <p style="color: ${saldoRestante > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">
+                            <strong>Restan:</strong> $${saldoRestante.toFixed(2)}
+                        </p>
+                        ${saldoRestante > 0 ? `<button class="btn-abono" onclick="registrarAbono(${ap.id})">＋ Registrar Abonar</button>` : '<span style="font-size:0.8rem; color:var(--success); font-weight:bold;">¡Liquidado! 🎉</span>'}
+                    </div>
+                `;
+                lista.appendChild(item);
+            });
+        }
+
+        function registrarAbono(id) {
+            const monto = parseFloat(prompt("Ingrese la cantidad que desea abonar al apartado:"));
+            if (isNaN(monto) || monto <= 0) {
+                alert("Cantidad no válida.");
+                return;
+            }
+
+            let ap = apartados.find(a => a.id === id);
+            if (ap) {
+                const restante = ap.precio - ap.abonado;
+                if (monto > restante) {
+                    alert(`El abono no puede ser mayor al saldo restante ($${restante.toFixed(2)}).`);
+                    return;
+                }
+                ap.abonado += monto;
+                actualizarLocal();
+            }
+        }
+
+        function actualizarLocal() {
+            localStorage.setItem('boutique_apartados', JSON.stringify(apartados));
+            renderizarApartados();
+        }
+    </script>
+</body>
+</html>
